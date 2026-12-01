@@ -1,15 +1,20 @@
-const ALLOWED_ORIGINS = [
+// Optional Cloudflare rate-limit binding: RATE_LIMITER (per-client chat quota).
+// Optional ALLOWED_MODELS: comma-separated model IDs for chat and the picker.
+// If unset or empty, the full catalog is returned and chat validates ID syntax only.
+const MAX_REQUEST_BYTES = 64 * 1024;
+const MAX_MESSAGES = 40;
+const MAX_MESSAGE_CHARS = 8_000;
+const MAX_TOTAL_CHARS = 24_000;
+const MAX_OUTPUT_TOKENS = 1_024;
+const UPSTREAM_TIMEOUT_MS = 45_000;
+const DEFAULT_MODEL = 'openai/gpt-5.6-terra';
+const MAX_MODEL_ID_CHARS = 200;
+const MODEL_ID_PATTERN = /^[\w.:\/-]+$/;
+const ALLOWED_ORIGINS = new Set([
   'https://constantinoferrucci.com.ar',
   'http://localhost:5500',
   'http://127.0.0.1:5500'
-];
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
-
-const DEFAULT_MODEL = 'openai/gpt-5.6-terra';
+]);
 
 const SYSTEM_PROMPT = `Sos el asistente virtual del portfolio de Constantino Ferrucci. Sos profesional, calido y conoces en profundidad su perfil.
 
@@ -129,113 +134,180 @@ IA aplicada a problemas reales, sistemas RAG en produccion, IA en salud y labora
 
 RECORDATORIO FINAL: responde en un solo idioma, el del ultimo mensaje del usuario. Si es ingles, todo en ingles; si es espanol, todo en espanol.`;
 
-function getCorsHeaders(request) {
-  const origin = request.headers.get('Origin') || '';
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    return { ...CORS_HEADERS, 'Access-Control-Allow-Origin': origin };
+function jsonResponse(data, status, headers) {
+  return Response.json(data, { status, headers });
+}
+
+function errorResponse(message, status, headers) {
+  return jsonResponse({ error: { message } }, status, headers);
+}
+
+class InputError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
   }
-  return CORS_HEADERS;
 }
 
-function jsonResponse(data, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json', ...extraHeaders }
+async function readChatBody(request) {
+  const tooLarge = () => new InputError('Request body is too large', 413);
+  if (Number(request.headers.get('Content-Length')) > MAX_REQUEST_BYTES) throw tooLarge();
+  if (!request.body) throw new InputError('Request body is required');
+
+  // Content-Length is optional. Bound the actual bytes before decoding or parsing.
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(MAX_REQUEST_BYTES);
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value.length > MAX_REQUEST_BYTES - size) {
+        reader.cancel().catch(() => {});
+        throw tooLarge();
+      }
+      bytes.set(value, size);
+      size += value.length;
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size)));
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    throw new InputError('Expected a UTF-8 JSON request body');
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function configuredModels(env) {
+  const ids = (env.ALLOWED_MODELS || '').split(',').map(id => id.trim()).filter(Boolean);
+  return ids.length ? new Set(ids) : null;
+}
+
+function chatPayload(body, allowedModels) {
+  if (!Array.isArray(body?.messages) || !body.messages.length) {
+    throw new InputError('messages must be a non-empty array');
+  }
+  if (body.messages.length > MAX_MESSAGES) throw new InputError('Too many messages', 413);
+
+  let total = 0;
+  const messages = body.messages.map(message => {
+    if (!message || (message.role !== 'user' && message.role !== 'assistant')
+      || typeof message.content !== 'string') {
+      throw new InputError('Expected user or assistant messages with string content');
+    }
+    total += message.content.length;
+    if (message.content.length > MAX_MESSAGE_CHARS || total > MAX_TOTAL_CHARS) {
+      throw new InputError('Message history is too large', 413);
+    }
+    return { role: message.role, content: message.content };
   });
+
+  const { temperature = 0.7, max_tokens = MAX_OUTPUT_TOKENS, stream = false } = body;
+  if (typeof stream !== 'boolean' || !Number.isFinite(temperature) || temperature < 0 || temperature > 2
+    || !Number.isInteger(max_tokens) || max_tokens < 1) {
+    throw new InputError('Invalid generation settings');
+  }
+  const requested = body.model;
+  const allowed = allowedModels ? allowedModels.has(requested)
+    : typeof requested === 'string' && requested.length <= MAX_MODEL_ID_CHARS && MODEL_ID_PATTERN.test(requested);
+  return {
+    model: allowed ? requested : DEFAULT_MODEL,
+    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+    temperature,
+    max_tokens: Math.min(max_tokens, MAX_OUTPUT_TOKENS),
+    ...(stream ? { stream: true } : {})
+  };
 }
 
-function errorResponse(message, status = 500, extraHeaders = {}) {
-  return jsonResponse({ error: { message } }, status, extraHeaders);
+async function callProvider(env, payload, headers) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+  let streaming = false;
+  try {
+    const auth = { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` };
+    const res = payload
+      ? await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST', signal: controller.signal,
+        headers: { ...auth, 'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://constantinoferrucci.com.ar', 'X-Title': 'Constantino Ferrucci Portfolio' },
+        body: JSON.stringify(payload)
+      })
+      : await fetch('https://openrouter.ai/api/v1/models', { headers: auth, signal: controller.signal });
+
+    if (payload?.stream && res.ok && res.body && res.headers.get('Content-Type')?.includes('text/event-stream')) {
+      // Keep the deadline across the stream. After headers commit, an abort ends
+      // the stream; HTTP cannot replace the already-sent 200 with a 504.
+      const relay = new TransformStream();
+      const response = new Response(relay.readable, {
+        headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' }
+      });
+      res.body.pipeTo(relay.writable, { signal: controller.signal })
+        .catch(() => {}).finally(() => clearTimeout(timer));
+      streaming = true;
+      return response;
+    }
+
+    const data = await res.json();
+    if (!res.ok || data?.error) {
+      const status = res.status === 429 || res.status === 504 ? res.status : 502;
+      return errorResponse('Model provider could not complete the request', status, headers);
+    }
+    if (!payload) {
+      if (!Array.isArray(data?.data)) return errorResponse('Invalid model catalog', 502, headers);
+      const allowedModels = configuredModels(env);
+      if (allowedModels) data.data = data.data.filter(model => allowedModels.has(model?.id));
+      return jsonResponse(data, res.status, headers);
+    }
+    if (!Array.isArray(data?.choices)) return errorResponse('Invalid model response', 502, headers);
+    return jsonResponse(data, res.status, headers);
+  } catch {
+    return controller.signal.aborted
+      ? errorResponse('Model provider timed out', 504, headers)
+      : errorResponse('Invalid or unavailable model provider response', 502, headers);
+  } finally {
+    if (!streaming) clearTimeout(timer);
+  }
 }
 
 export default {
   async fetch(request, env) {
-    const corsHeaders = getCorsHeaders(request);
+    const origin = request.headers.get('Origin');
+    const headers = { Vary: 'Origin' };
+    if (origin !== null) {
+      if (!ALLOWED_ORIGINS.has(origin)) return errorResponse('Origin not allowed', 403, headers);
+      headers['Access-Control-Allow-Origin'] = origin;
+    }
 
+    const { pathname } = new URL(request.url);
+    const method = pathname === '/models' ? 'GET' : pathname === '/chat' ? 'POST' : null;
+    if (!method) return errorResponse('Not found', 404, headers);
+    const allow = `${method}, OPTIONS`;
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, { status: 204, headers: {
+        ...headers, Allow: allow, 'Access-Control-Allow-Methods': allow, 'Access-Control-Allow-Headers': 'Content-Type'
+      } });
     }
+    if (request.method !== method) return errorResponse('Method not allowed', 405, { ...headers, Allow: allow });
+    if (!env.OPENROUTER_API_KEY) return errorResponse('Model provider is not configured', 500, headers);
+    if (method === 'GET') return callProvider(env, null, headers);
 
-    if (!env.OPENROUTER_API_KEY) {
-      return errorResponse('API key not configured', 500, corsHeaders);
-    }
-
-    const url = new URL(request.url);
-
-    if (url.pathname === '/models') {
+    if (env.RATE_LIMITER) {
       try {
-        const res = await fetch('https://openrouter.ai/api/v1/models', {
-          headers: { 'Authorization': `Bearer ${env.OPENROUTER_API_KEY}` }
-        });
-        const data = await res.json();
-        return jsonResponse(data, res.status, corsHeaders);
-      } catch (err) {
-        return errorResponse('Failed to fetch models', 502, corsHeaders);
+        const key = request.headers.get('CF-Connecting-IP') || 'unknown-client';
+        const { success } = await env.RATE_LIMITER.limit({ key });
+        if (!success) return errorResponse('Too many chat requests', 429, headers);
+      } catch {
+        return errorResponse('Chat temporarily unavailable', 503, headers);
       }
     }
-
-    if (url.pathname === '/chat' && request.method === 'POST') {
-      try {
-        const body = await request.json();
-
-        if (!body.messages || !Array.isArray(body.messages) || body.messages.length === 0) {
-          return errorResponse('messages is required and must be a non-empty array', 400, corsHeaders);
-        }
-
-        const apiMessages = [
-          { role: 'system', content: SYSTEM_PROMPT },
-          ...body.messages
-        ];
-
-        const stream = body.stream === true;
-
-        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${env.OPENROUTER_API_KEY}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://constantinoferrucci.com.ar',
-            'X-Title': 'Constantino Ferrucci Portfolio'
-          },
-          body: JSON.stringify({
-            model: body.model || DEFAULT_MODEL,
-            messages: apiMessages,
-            temperature: body.temperature ?? 0.7,
-            max_tokens: body.max_tokens ?? 1024,
-            ...(stream ? { stream: true } : {})
-          })
-        });
-
-        // A failure upstream still arrives as JSON even when SSE was requested,
-        // so surface it as a normal error instead of opening an empty stream.
-        if (stream && res.ok && res.headers.get('content-type')?.includes('text/event-stream')) {
-          return new Response(res.body, {
-            status: 200,
-            headers: {
-              ...corsHeaders,
-              'Content-Type': 'text/event-stream; charset=utf-8',
-              'Cache-Control': 'no-cache, no-transform',
-              'Connection': 'keep-alive',
-              'X-Accel-Buffering': 'no'
-            }
-          });
-        }
-
-        const data = await res.json();
-
-        if (data.error) {
-          return errorResponse(data.error.message || 'OpenRouter error', res.status, corsHeaders);
-        }
-
-        return jsonResponse(data, res.status, corsHeaders);
-      } catch (err) {
-        return errorResponse('Invalid request body', 400, corsHeaders);
-      }
+    let payload;
+    try {
+      payload = chatPayload(await readChatBody(request), configuredModels(env));
+    } catch (error) {
+      if (error instanceof InputError) return errorResponse(error.message, error.status, headers);
+      throw error;
     }
-
-    return new Response('Constantino Ferrucci API', {
-      status: 200,
-      headers: corsHeaders
-    });
+    return callProvider(env, payload, headers);
   }
 };
