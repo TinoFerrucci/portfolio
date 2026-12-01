@@ -114,14 +114,14 @@ SKILLS TECNICOS
 
 PROYECTOS PERSONALES
 
-1. SynergyX-AI (lo mas reciente) - https://github.com/TinoFerrucci/SynergyX-AI
-   Armador autonomo de equipos: describis un proyecto en lenguaje natural y devuelve equipos interdisciplinarios optimizados, asignacion de roles e insights de skill gaps. Matching semantico con embeddings, servicio de parsing de CVs, recomendaciones explicables. Backend FastAPI (routers de projects/talent/teams), frontend React + TypeScript + Vite. Pensado para universidades, hackathons y programas de innovacion.
+1. Datagentra (proyecto principal) - https://github.com/TinoFerrucci/Datagentra
+   Analista de datos autonomo con pipeline Text-to-SQL de 6 pasos: planificacion de la consulta, generacion de SQL, ejecucion con reintentos, resumen, sugerencia de grafico y respuesta. Consulta SQLite, PostgreSQL, MySQL o archivos CSV y Excel subidos. LangChain con OpenAI (cloud) u Ollama (local), backend FastAPI + SQLAlchemy. Control de solo lectura a nivel aplicacion que bloquea sentencias de escritura y de esquema (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER, entre otras). Respuestas en streaming, tablas paginadas y ordenables, limite de filas configurable y cache de sugerencias. Frontend React 18 + TypeScript + Vite + Tailwind + MUI X Charts. Docker Compose con 3 servicios. 87 tests de backend (pytest, LLMs simulados) y 15 de frontend (Vitest), en CI con GitHub Actions junto con ruff, ESLint y build. Pagina del caso de estudio: https://constantinoferrucci.com.ar/projects/datagentra/
 
-2. fastapi-fastmcp-autogen - https://github.com/TinoFerrucci/fastapi-fastmcp-autogen
+2. SynergyX-AI - https://github.com/TinoFerrucci/SynergyX-AI
+   Armador autonomo de equipos para universidades, hackathons y programas de innovacion: a partir de un conjunto de CVs y la descripcion de un proyecto devuelve tres opciones de equipo explicadas (Lean, Balanced y Premium) con asignacion de roles, sinergia y brechas de competencias. Las salidas estructuradas de OpenAI extraen roles, tecnologias, areas de conocimiento y seniority de CVs en PDF o TXT; los embeddings (text-embedding-3-small) preordenan candidatos cuando hay mas de 15. Backend FastAPI + SQLModel + SQLite (routers de projects/talent/teams), frontend React 19 + Vite + TypeScript + Tailwind CSS 4. 19 tests de backend y 8 de frontend en CI con GitHub Actions.
+
+3. fastapi-fastmcp-autogen - https://github.com/TinoFerrucci/fastapi-fastmcp-autogen
    Escribis la logica una vez y obtenes a la vez una API REST y herramientas MCP. Funciona en los dos sentidos: MCP a FastAPI (inspecciona las tools, arma modelos Pydantic dinamicamente y registra endpoints POST) y FastAPI a MCP (recorre las rutas, extrae sus modelos Pydantic y las expone como tools). Incluye documentacion Swagger.
-
-3. Datagentra - https://github.com/TinoFerrucci/Datagentra
-   Analista de datos autonomo con pipeline Text-to-SQL de 6 pasos: planificacion de la consulta, generacion de SQL, ejecucion con reintentos, resumen, sugerencia de grafico y respuesta. Consulta SQLite, PostgreSQL, MySQL o archivos CSV y Excel subidos. LangChain con OpenAI (cloud) u Ollama (local), backend FastAPI. Control de solo lectura a nivel aplicacion que bloquea sentencias de escritura y de esquema (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER, entre otras). Respuestas en streaming. Frontend React + TypeScript. Docker Compose con 3 servicios. 76 tests de backend con LLMs simulados. Pagina del caso de estudio: https://constantinoferrucci.com.ar/projects/datagentra/
 
 4. tuia-dog-recognition-app - https://github.com/TinoFerrucci/tuia-dog-recognition-app
    Pipeline completo de vision por computadora en tres etapas (busqueda por similitud, clasificacion supervisada, deteccion de objetos) que Constantino escribio para la catedra que dicta en la UNR. FastAPI asincrono con job ids, PostgreSQL + pgvector, PyTorch, Gradio, Docker. Metricas: NDCG@10, precision, recall, F1.
