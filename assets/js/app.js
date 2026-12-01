@@ -261,7 +261,7 @@ const I18N = {
 
         'nav.home': 'Home', 'nav.chat': 'Assistant', 'nav.about': 'About', 'nav.skills': 'Stack',
         'nav.exp': 'Experience', 'nav.projects': 'Projects', 'nav.contact': 'Contact',
-        'nav.lang': 'Cambiar a español', 'nav.langShort': 'ES',
+        'nav.lang': 'ES — Cambiar a español', 'nav.langShort': 'ES',
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
         'hero.tag': 'Open to international opportunities',
@@ -648,7 +648,7 @@ const I18N = {
 
         'nav.home': 'Inicio', 'nav.chat': 'Asistente', 'nav.about': 'Sobre mí', 'nav.skills': 'Tecnologías',
         'nav.exp': 'Experiencia', 'nav.projects': 'Proyectos', 'nav.contact': 'Contacto',
-        'nav.lang': 'Switch to English', 'nav.langShort': 'EN',
+        'nav.lang': 'EN — Switch to English', 'nav.langShort': 'EN',
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
         'hero.tag': 'Abierto a oportunidades internacionales',
@@ -820,6 +820,7 @@ function applyLang(next, translateContent = true) {
 
     const langBtn = document.getElementById('langToggle');
     langBtn.setAttribute('aria-label', t('nav.lang'));
+    langBtn.setAttribute('lang', lang === 'en' ? 'es' : 'en');
     langBtn.querySelector('.lang-code').textContent = t('nav.langShort');
 
     document.dispatchEvent(new CustomEvent('langchange'));
