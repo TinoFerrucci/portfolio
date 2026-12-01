@@ -326,6 +326,19 @@ const I18N = {
         'chat.failed': 'Could not load the models. Please reload the page.',
         'chat.err': 'I could not answer: %m. Try again, or pick another model.',
         'chat.empty': '(empty response)',
+        'chat.retry': 'Retry',
+        'chat.noModels': 'No models are available right now.',
+        'chat.loadErr': 'Could not load models: %m',
+        'chat.timeout': 'The request timed out.',
+        'chat.streamTimeout': 'The response stalled before finishing.',
+        'chat.interrupted': 'Response interrupted before completion.',
+        'chat.invalidReply': 'The server returned an unexpected response.',
+        'chat.httpError': 'The server responded with HTTP %s.',
+        'chat.apiError': 'The assistant service returned an error.',
+        'chat.responding': 'Assistant is responding…',
+        'chat.replyReady': 'Assistant replied',
+        'chat.cleared': 'Conversation cleared.',
+        'chat.jumpLatest': 'Jump to latest',
 
         'about.label': "About",
         'about.title': "About me",
@@ -713,6 +726,19 @@ const I18N = {
         'chat.failed': 'No se pudieron cargar los modelos. Recargá la página.',
         'chat.err': 'No pude responder: %m. Probá de nuevo o elegí otro modelo.',
         'chat.empty': '(respuesta vacía)',
+        'chat.retry': 'Reintentar',
+        'chat.noModels': 'No hay modelos disponibles en este momento.',
+        'chat.loadErr': 'No se pudieron cargar los modelos: %m',
+        'chat.timeout': 'La solicitud excedió el tiempo de espera.',
+        'chat.streamTimeout': 'La respuesta se detuvo antes de finalizar.',
+        'chat.interrupted': 'La respuesta se interrumpió antes de completarse.',
+        'chat.invalidReply': 'El servidor devolvió una respuesta inesperada.',
+        'chat.httpError': 'El servidor respondió con HTTP %s.',
+        'chat.apiError': 'El servicio del asistente devolvió un error.',
+        'chat.responding': 'El asistente está respondiendo…',
+        'chat.replyReady': 'Respuesta del asistente',
+        'chat.cleared': 'Conversación borrada.',
+        'chat.jumpLatest': 'Ir al último mensaje',
 
         'about.label': "Perfil",
         'about.title': "Sobre mí",
@@ -955,16 +981,31 @@ navLinkEls.forEach(l => {
 });
 
 // ==================== REVEAL ON SCROLL ====================
-const revealObserver = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            obs.unobserve(entry.target);          // reveal is one-shot
-        }
+// Keep .reveal content visible by default; only enable reveal hiding after
+// the IntersectionObserver is installed so JS failure never hides #chat.
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh && rect.bottom > 0) el.classList.add('visible');
     });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                obs.unobserve(entry.target);          // reveal is one-shot
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    revealEls.forEach(el => {
+        if (!el.classList.contains('visible')) revealObserver.observe(el);
+    });
+    document.documentElement.classList.add('js');
+} else {
+    revealEls.forEach(el => el.classList.add('visible'));
+}
 
 // ==================== CHAT BOT ====================
 const WORKER_URL = 'https://prueba.constantino-ferrucci.workers.dev';
@@ -973,9 +1014,132 @@ const WORKER_URL = 'https://prueba.constantino-ferrucci.workers.dev';
 // 'gpt-5.6-terra-pro', so includes() could silently pick the wrong one.
 const DEFAULT_MODEL_ID = 'openai/gpt-5.6-terra';
 
-let conversationHistory = [];
+const MODELS_TIMEOUT_MS = 20_000;
+const CHAT_TOTAL_TIMEOUT_MS = 60_000;
+const STREAM_IDLE_TIMEOUT_MS = 20_000;
+const SCROLL_BOTTOM_THRESHOLD_PX = 48;
+
+let conversationTurns = [];
+let conversationGen = 0;
+let nextTurnId = 1;
+let isSending = false;
+let activeSendToken = 0;
+let activeAbort = null;
+let stickToBottom = true;
+let announceTimer = null;
+
 let allModels = [];
 let modelsByProvider = {};
+let modelsPromise = null;
+let modelsState = 'idle'; // 'idle' | 'loading' | 'ready' | 'empty' | 'error' | 'pick'
+let modelsErrorDetail = '';
+
+// Standalone incremental SSE parser (WHATWG EventSource framing).
+// Supports CR, LF and CRLF line endings across chunk boundaries, multi-line
+// data fields, SSE comments, [DONE] termination, and EOF-without-[DONE].
+function createSSEParser(onEvent) {
+    let lineBuffer = '';
+    let dataLines = [];
+    let eventType = '';
+    let pendingCR = false;
+    let sawStart = false;
+    let completed = false;
+
+    function dispatchEvent() {
+        if (completed) return;
+        if (dataLines.length === 0) {
+            eventType = '';
+            return;
+        }
+        const data = dataLines.join('\n');
+        const event = eventType || 'message';
+        dataLines = [];
+        eventType = '';
+        if (data.trim() === '[DONE]') {
+            completed = true;
+            if (onEvent) onEvent({ type: 'done', event, data: '[DONE]' });
+            return;
+        }
+        if (onEvent) onEvent({ type: 'event', event, data });
+    }
+
+    function processLine(line) {
+        if (completed) return;
+        if (line === '') {
+            dispatchEvent();
+            return;
+        }
+        if (line.startsWith(':')) return;
+        const colonIdx = line.indexOf(':');
+        let field;
+        let value;
+        if (colonIdx === -1) {
+            field = line;
+            value = '';
+        } else {
+            field = line.slice(0, colonIdx);
+            value = line.slice(colonIdx + 1);
+            if (value.startsWith(' ')) value = value.slice(1);
+        }
+        if (field === 'data') {
+            dataLines.push(value);
+        } else if (field === 'event') {
+            eventType = value;
+        }
+    }
+
+    function feed(chunk) {
+        if (!chunk || completed) return;
+        let i = 0;
+        if (!sawStart) {
+            sawStart = true;
+            if (chunk.charCodeAt(0) === 0xFEFF) i = 1;
+        }
+        if (pendingCR) {
+            pendingCR = false;
+            if (i < chunk.length && chunk.charCodeAt(i) === 10) i += 1;
+        }
+        let segStart = i;
+        while (i < chunk.length && !completed) {
+            const code = chunk.charCodeAt(i);
+            if (code === 13 || code === 10) {
+                if (i > segStart) lineBuffer += chunk.slice(segStart, i);
+                const line = lineBuffer;
+                lineBuffer = '';
+                processLine(line);
+                if (code === 13) {
+                    if (i + 1 < chunk.length) {
+                        if (chunk.charCodeAt(i + 1) === 10) i += 1;
+                    } else {
+                        pendingCR = true;
+                    }
+                }
+                i += 1;
+                segStart = i;
+            } else {
+                i += 1;
+            }
+        }
+        if (!completed && segStart < chunk.length) {
+            lineBuffer += chunk.slice(segStart);
+        }
+    }
+
+    function finish() {
+        const hasTrailingData = !completed && (lineBuffer.length > 0 || dataLines.length > 0);
+        return {
+            completed,
+            interrupted: !completed,
+            hasTrailingData
+        };
+    }
+
+    return {
+        feed,
+        finish,
+        isCompleted: () => completed
+    };
+}
 
 // ==================== LAZY CHAT MARKDOWN DEPS ====================
 // marked + DOMPurify ship zero bytes on first paint. They are injected on the
@@ -1019,6 +1183,12 @@ const userInputEl = document.getElementById('userInput');
 const sendBtn = document.getElementById('sendBtn');
 const suggestionsEl = document.getElementById('chatSuggestions');
 const statusEl = document.getElementById('modelsStatus');
+const retryModelsBtn = document.getElementById('retryModelsBtn');
+const providerSelectEl = document.getElementById('providerSelect');
+const modelSelectEl = document.getElementById('modelSelectEl');
+const selectedModelEl = document.getElementById('selectedModel');
+const jumpLatestBtn = document.getElementById('jumpLatestBtn');
+const chatLiveStatusEl = document.getElementById('chatLiveStatus');
 
 function greetingHTML() {
     return `
@@ -1046,7 +1216,7 @@ advancedBtn.addEventListener('click', () => {
 suggestionsEl.addEventListener('click', e => {
     kickChatDeps();
     const chip = e.target.closest('.suggestion');
-    if (!chip) return;
+    if (!chip || isSending) return;
     userInputEl.value = chip.textContent.trim();
     sendMessage();
 });
@@ -1055,13 +1225,67 @@ suggestionsEl.addEventListener('click', e => {
 // warm by the time the first reply needs rendering.
 userInputEl.addEventListener('focus', kickChatDeps, { once: true });
 userInputEl.addEventListener('click', kickChatDeps, { once: true });
-new IntersectionObserver((entries, obs) => {
-    if (entries[0].isIntersecting) { kickChatDeps(); obs.disconnect(); }
-}).observe(document.getElementById('chat'));
+if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries, obs) => {
+        if (entries[0].isIntersecting) { kickChatDeps(); obs.disconnect(); }
+    }).observe(document.getElementById('chat'));
+}
 
-let modelsPromise;
 const overlay = document.getElementById('loadingOverlay');
-overlay.classList.add('hidden');
+function setOverlayVisible(visible) {
+    overlay.hidden = !visible;
+    overlay.classList.toggle('hidden', !visible);
+}
+setOverlayVisible(false);
+
+function extractErrorMessage(data, fallback) {
+    if (!data || typeof data !== 'object') return fallback;
+    if (typeof data.error === 'string' && data.error.trim()) return data.error.trim();
+    if (data.error && typeof data.error.message === 'string' && data.error.message.trim()) {
+        return data.error.message.trim();
+    }
+    return fallback;
+}
+
+async function readHttpError(response) {
+    const fallback = t('chat.httpError').replace('%s', String(response.status));
+    try {
+        const text = await response.text();
+        if (!text) return fallback;
+        try {
+            const parsed = JSON.parse(text);
+            return extractErrorMessage(parsed, fallback);
+        } catch {
+            return fallback;
+        }
+    } catch {
+        return fallback;
+    }
+}
+
+function renderModelsStatus() {
+    if (modelsState === 'ready') {
+        statusEl.textContent = t('chat.ready').replace('%n', allModels.length);
+        statusEl.className = 'advanced-hint ok';
+        retryModelsBtn.hidden = true;
+    } else if (modelsState === 'empty') {
+        statusEl.textContent = t('chat.noModels');
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = false;
+    } else if (modelsState === 'error') {
+        statusEl.textContent = t('chat.loadErr').replace('%m', modelsErrorDetail || t('chat.apiError'));
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = false;
+    } else if (modelsState === 'pick') {
+        statusEl.textContent = t('chat.pick');
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = true;
+    } else {
+        statusEl.textContent = '';
+        statusEl.className = 'advanced-hint';
+        retryModelsBtn.hidden = true;
+    }
+}
 
 function ensureModels() {
     if (!modelsPromise) modelsPromise = loadModels();
@@ -1069,22 +1293,49 @@ function ensureModels() {
 }
 
 async function loadModels() {
-    const status = statusEl;
-    overlay.classList.remove('hidden');
+    modelsState = 'loading';
+    modelsErrorDetail = '';
+    retryModelsBtn.disabled = true;
+    setOverlayVisible(true);
+
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, MODELS_TIMEOUT_MS);
 
     try {
-        const response = await fetch(`${WORKER_URL}/models`);
-        if (!response.ok) throw new Error(`El servidor respondió ${response.status}`);
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.message || 'Error al cargar modelos');
+        const response = await fetch(`${WORKER_URL}/models`, { signal: controller.signal });
+        if (!response.ok) {
+            throw new Error(await readHttpError(response));
+        }
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (!data || typeof data !== 'object') {
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (data.error) {
+            throw new Error(extractErrorMessage(data, t('chat.apiError')));
+        }
+        if (!Array.isArray(data.data)) {
+            throw new Error(t('chat.invalidReply'));
+        }
 
         allModels = data.data.filter(model => {
-            const input = model.architecture?.input_modalities || [];
-            const output = model.architecture?.output_modalities || [];
+            if (!model || typeof model.id !== 'string') return false;
+            const arch = model.architecture;
+            if (!arch) return true;
+            const input = Array.isArray(arch.input_modalities) ? arch.input_modalities : [];
+            const output = Array.isArray(arch.output_modalities) ? arch.output_modalities : [];
             return input.includes('text') && output.includes('text');
         });
 
-        allModels.sort((a, b) => a.name.localeCompare(b.name));
+        allModels.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
 
         modelsByProvider = {};
         allModels.forEach(model => {
@@ -1095,43 +1346,67 @@ async function loadModels() {
 
         populateProviders();
 
+        if (allModels.length === 0) {
+            onProviderChange();
+            modelsState = 'empty';
+            modelsPromise = null; // allow a later attempt or Retry to refetch
+            renderModelsStatus();
+            return false;
+        }
+
         const defaultModel = allModels.find(m => m.id === DEFAULT_MODEL_ID)
             || allModels.find(m => m.id.includes('gpt-4o-mini'))
             || allModels[0];
         if (defaultModel) {
             const parts = defaultModel.id.split('/');
-            document.getElementById('providerSelect').value = parts.length > 1 ? parts[0] : 'other';
+            providerSelectEl.value = parts.length > 1 ? parts[0] : 'other';
             onProviderChange();
-            document.getElementById('modelSelectEl').value = defaultModel.id;
-            document.getElementById('selectedModel').value = defaultModel.id;
+            modelSelectEl.value = defaultModel.id;
+            selectedModelEl.value = defaultModel.id;
         }
 
-        status.textContent = t('chat.ready').replace('%n', allModels.length);
-        status.className = 'advanced-hint ok';
-        overlay.classList.add('hidden');
+        modelsState = 'ready';
+        renderModelsStatus();
+        return true;
     } catch (error) {
-        status.textContent = `Error: ${error.message}`;
-        status.className = 'advanced-hint err';
-        overlay.querySelector('.loader-text').textContent = t('chat.failed');
+        modelsState = 'error';
+        modelsErrorDetail = timedOut
+            ? t('chat.timeout')
+            : (error && error.message ? error.message : t('chat.apiError'));
+        modelsPromise = null; // clear failed promise so a later attempt refetches
+        renderModelsStatus();
+        return false;
+    } finally {
+        clearTimeout(timer);
+        retryModelsBtn.disabled = false;
+        setOverlayVisible(false);
     }
 }
 
 function populateProviders() {
-    const sel = document.getElementById('providerSelect');
-    sel.innerHTML = `<option value="">${t('chat.provider')}…</option>`;
+    providerSelectEl.textContent = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.setAttribute('data-i18n', 'chat.providerPrompt');
+    placeholder.textContent = t('chat.providerPrompt');
+    providerSelectEl.appendChild(placeholder);
     Object.keys(modelsByProvider).sort().forEach(provider => {
         const opt = document.createElement('option');
         opt.value = provider;
         opt.textContent = provider;
-        sel.appendChild(opt);
+        providerSelectEl.appendChild(opt);
     });
 }
 
 function onProviderChange() {
-    const provider = document.getElementById('providerSelect').value;
-    const modelSel = document.getElementById('modelSelectEl');
-    modelSel.innerHTML = `<option value="">${t('chat.modelLabel')}…</option>`;
-    document.getElementById('selectedModel').value = '';
+    const provider = providerSelectEl.value;
+    modelSelectEl.textContent = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.setAttribute('data-i18n', 'chat.modelPrompt');
+    placeholder.textContent = t('chat.modelPrompt');
+    modelSelectEl.appendChild(placeholder);
+    selectedModelEl.value = '';
 
     if (!provider || !modelsByProvider[provider]) return;
 
@@ -1140,209 +1415,565 @@ function onProviderChange() {
         opt.value = model.id;
         const parts = model.id.split('/');
         opt.textContent = model.name || (parts.length > 1 ? parts.slice(1).join('/') : model.id);
-        modelSel.appendChild(opt);
+        modelSelectEl.appendChild(opt);
     });
     // Auto-pick the first model so the send button is never silently inert
-    if (modelSel.options.length > 1) {
-        modelSel.selectedIndex = 1;
-        document.getElementById('selectedModel').value = modelSel.value;
+    if (modelSelectEl.options.length > 1) {
+        modelSelectEl.selectedIndex = 1;
+        selectedModelEl.value = modelSelectEl.value;
     }
 }
 
 function onModelChange() {
-    document.getElementById('selectedModel').value = document.getElementById('modelSelectEl').value;
+    selectedModelEl.value = modelSelectEl.value;
+    if (selectedModelEl.value && modelsState === 'pick') {
+        modelsState = 'ready';
+        renderModelsStatus();
+    }
+}
+
+function setBusy(busy) {
+    sendBtn.disabled = busy;
+    if (busy) {
+        sendBtn.setAttribute('aria-busy', 'true');
+        chatMessagesEl.setAttribute('aria-busy', 'true');
+    } else {
+        sendBtn.removeAttribute('aria-busy');
+        chatMessagesEl.removeAttribute('aria-busy');
+    }
+}
+
+function announceStatus(message) {
+    if (!chatLiveStatusEl) return;
+    clearTimeout(announceTimer);
+    chatLiveStatusEl.textContent = '';
+    if (!message) return;
+    announceTimer = setTimeout(() => {
+        chatLiveStatusEl.textContent = message;
+    }, 30);
+}
+
+function isNearBottom() {
+    const distance = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight;
+    return distance <= SCROLL_BOTTOM_THRESHOLD_PX;
+}
+
+function maybeScrollToLatest(force = false) {
+    if (force || stickToBottom) {
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        stickToBottom = true;
+        jumpLatestBtn.hidden = true;
+    } else {
+        jumpLatestBtn.hidden = false;
+    }
+}
+
+function removeTurnById(turnId) {
+    const idx = conversationTurns.findIndex(turn => turn.id === turnId);
+    if (idx !== -1) conversationTurns.splice(idx, 1);
+}
+
+function markTurnComplete(turnId) {
+    const turn = conversationTurns.find(item => item.id === turnId);
+    if (turn) turn.status = 'complete';
 }
 
 function clearConversation() {
-    conversationHistory = [];
+    conversationGen += 1;
+    activeSendToken += 1;
+    if (activeAbort) {
+        const abort = activeAbort;
+        activeAbort = null;
+        abort('clear');
+    }
+    isSending = false;
+    setBusy(false);
+    conversationTurns = [];
     chatMessagesEl.innerHTML = greetingHTML();
+    stickToBottom = true;
+    jumpLatestBtn.hidden = true;
     suggestionsEl.classList.remove('hidden');
+    announceStatus(t('chat.cleared'));
     userInputEl.focus();
 }
 
-document.getElementById('providerSelect').addEventListener('change', onProviderChange);
-document.getElementById('modelSelectEl').addEventListener('change', onModelChange);
+providerSelectEl.addEventListener('change', onProviderChange);
+modelSelectEl.addEventListener('change', onModelChange);
+retryModelsBtn.addEventListener('click', () => { ensureModels(); });
 document.getElementById('clearBtn').addEventListener('click', clearConversation);
-sendBtn.addEventListener('click', sendMessage);
+sendBtn.addEventListener('click', () => { sendMessage(); });
 
-// Enter sends, Shift+Enter breaks the line; the box grows with the content
+chatMessagesEl.addEventListener('scroll', () => {
+    stickToBottom = isNearBottom();
+    jumpLatestBtn.hidden = stickToBottom;
+}, { passive: true });
+
+jumpLatestBtn.addEventListener('click', () => {
+    maybeScrollToLatest(true);
+    chatMessagesEl.focus({ preventScroll: true });
+});
+
+document.addEventListener('langchange', () => {
+    if (modelsState !== 'idle' && modelsState !== 'loading') renderModelsStatus();
+});
+
+// Enter sends, Shift+Enter breaks the line; ignore Enter during IME composition.
 userInputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
 });
 userInputEl.addEventListener('input', () => {
     userInputEl.style.height = 'auto';
     userInputEl.style.height = Math.min(userInputEl.scrollHeight, 140) + 'px';
 });
 
-function scrollChatToEnd() {
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-}
-
 async function sendMessage() {
-    if (!userInputEl.value.trim()) return;
-    if (!document.getElementById('selectedModel').value) await ensureModels();
-    const modelId = document.getElementById('selectedModel').value;
-    const userInput = userInputEl.value.trim();
-
+    if (isSending) return;
+    const rawDraft = userInputEl.value;
+    const userInput = rawDraft.trim();
     if (!userInput) return;
-    if (!modelId) {
-        advancedBtn.setAttribute('aria-expanded', 'true');
-        advancedPanel.hidden = false;
-        statusEl.textContent = t('chat.pick');
-        statusEl.className = 'advanced-hint err';
-        return;
-    }
 
-    suggestionsEl.classList.add('hidden');
+    // Acquire the send lock synchronously before the first await.
+    isSending = true;
+    const myToken = ++activeSendToken;
+    const myGen = conversationGen;
+    setBusy(true);
 
-    addMessage('user', userInput);
-    userInputEl.value = '';
-    userInputEl.style.height = 'auto';
-
-    const typing = document.createElement('div');
-    typing.className = 'message assistant';
-    typing.innerHTML = `
-        <div class="message-header">
-            <div class="msg-avatar" aria-hidden="true">CF</div>
-            <span class="msg-label">${t('chat.thinking')}</span>
-        </div>
-        <div class="typing-indicator" aria-hidden="true">
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-        </div>
-    `;
-    chatMessagesEl.appendChild(typing);
-    scrollChatToEnd();
-    sendBtn.disabled = true;
-    sendBtn.setAttribute('aria-busy', 'true');
-
-    conversationHistory.push({ role: 'user', content: userInput });
+    let typing = null;
+    let userTurnId = null;
+    let totalTimer = null;
+    let abortReason = null;
 
     try {
+        if (!selectedModelEl.value) {
+            await ensureModels();
+        }
+        if (myGen !== conversationGen) return;
+
+        const modelId = selectedModelEl.value;
+        if (!modelId) {
+            advancedBtn.setAttribute('aria-expanded', 'true');
+            advancedPanel.hidden = false;
+            if (modelsState === 'ready' || modelsState === 'idle') {
+                modelsState = 'pick';
+                renderModelsStatus();
+            }
+            return;
+        }
+
+        suggestionsEl.classList.add('hidden');
+        addMessage('user', userInput, { forceScroll: true });
+        if (userInputEl.value === rawDraft) {
+            userInputEl.value = '';
+            userInputEl.style.height = 'auto';
+        }
+
+        typing = document.createElement('div');
+        typing.className = 'message assistant';
+        typing.setAttribute('aria-live', 'off');
+        typing.setAttribute('aria-busy', 'true');
+        typing.innerHTML = `
+            <div class="message-header">
+                <div class="msg-avatar" aria-hidden="true">CF</div>
+                <span class="msg-label"></span>
+            </div>
+            <div class="typing-indicator" aria-hidden="true">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        `;
+        typing.querySelector('.msg-label').textContent = t('chat.thinking');
+        chatMessagesEl.appendChild(typing);
+        maybeScrollToLatest(false);
+        announceStatus(t('chat.responding'));
+
+        userTurnId = nextTurnId++;
+        conversationTurns.push({
+            id: userTurnId,
+            gen: myGen,
+            role: 'user',
+            content: userInput,
+            status: 'pending'
+        });
+
+        const outboundMessages = conversationTurns
+            .filter(turn => turn.gen === myGen && (turn.status === 'complete' || turn.id === userTurnId))
+            .map(({ role, content }) => ({ role, content }));
+
+        const controller = new AbortController();
+        const abortRequest = reason => {
+            if (!abortReason) abortReason = reason;
+            controller.abort();
+        };
+        activeAbort = abortRequest;
+        totalTimer = setTimeout(() => abortRequest('total-timeout'), CHAT_TOTAL_TIMEOUT_MS);
+
         const response = await fetch(`${WORKER_URL}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: modelId, messages: conversationHistory, temperature: 0.7, stream: true })
+            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true }),
+            signal: controller.signal
         });
+
+        if (myGen !== conversationGen) return;
+
+        if (!response.ok) {
+            const httpErr = await readHttpError(response);
+            if (myGen !== conversationGen) return;
+            if (abortReason === 'total-timeout') throw new Error(t('chat.timeout'));
+            throw new Error(httpErr);
+        }
 
         // The Worker deploys separately from this page. An older Worker ignores
         // `stream` and answers with buffered JSON, so branch on what came back
         // rather than on what we asked for.
-        const streaming = response.ok && response.body
-            && (response.headers.get('content-type') || '').includes('text/event-stream');
+        const contentType = (response.headers.get('content-type') || '').toLowerCase();
+        const streaming = Boolean(response.body) && contentType.includes('text/event-stream');
 
-        let reply;
         if (streaming) {
-            reply = await streamReply(response, typing);
+            const result = await streamReply(response, typing, {
+                myGen,
+                signal: controller.signal,
+                getAbortReason: () => abortReason,
+                onIdleTimeout: () => abortRequest('idle-timeout')
+            });
+            typing = null;
+            if (myGen !== conversationGen || result.status === 'aborted') return;
+
+            if (result.status === 'complete') {
+                if (result.text) {
+                    markTurnComplete(userTurnId);
+                    conversationTurns.push({
+                        id: nextTurnId++,
+                        gen: myGen,
+                        role: 'assistant',
+                        content: result.text,
+                        status: 'complete'
+                    });
+                } else {
+                    removeTurnById(userTurnId);
+                }
+                const announced = result.msgEl
+                    ? (result.msgEl.querySelector('.msg-body')?.textContent || '').trim()
+                    : result.text;
+                announceStatus(announced ? `${t('chat.replyReady')}: ${announced}` : t('chat.empty'));
+            } else {
+                // Interrupted stream: never store as a successful assistant turn.
+                removeTurnById(userTurnId);
+                if (!result.msgEl) {
+                    addMessage('assistant', '', { interrupted: true, note: result.reason || t('chat.interrupted') });
+                }
+                announceStatus(result.reason || t('chat.interrupted'));
+            }
         } else {
-            const data = await response.json();
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                if (myGen !== conversationGen) return;
+                if (abortReason === 'total-timeout') throw new Error(t('chat.timeout'));
+                throw new Error(t('chat.invalidReply'));
+            }
+            if (myGen !== conversationGen) return;
             typing.remove();
-            if (data.error) throw new Error(data.error.message || 'Error en la API');
-            reply = (data.choices?.[0]?.message?.content || '').trim();
-            addMessage('assistant', reply || t('chat.empty'));
+            typing = null;
+
+            if (!data || typeof data !== 'object') {
+                throw new Error(t('chat.invalidReply'));
+            }
+            if (data.error) {
+                throw new Error(extractErrorMessage(data, t('chat.apiError')));
+            }
+            if (!Array.isArray(data.choices) || data.choices.length === 0
+                || typeof data.choices[0]?.message?.content !== 'string') {
+                throw new Error(t('chat.invalidReply'));
+            }
+
+            const reply = data.choices[0].message.content.trim();
+            const msgEl = addMessage('assistant', reply || t('chat.empty'));
+            if (reply) {
+                markTurnComplete(userTurnId);
+                conversationTurns.push({
+                    id: nextTurnId++,
+                    gen: myGen,
+                    role: 'assistant',
+                    content: reply,
+                    status: 'complete'
+                });
+            } else {
+                removeTurnById(userTurnId);
+            }
+            const announced = (msgEl.querySelector('.msg-body')?.textContent || '').trim();
+            announceStatus(announced ? `${t('chat.replyReady')}: ${announced}` : t('chat.empty'));
         }
-        conversationHistory.push({ role: 'assistant', content: reply });
     } catch (error) {
-        typing.remove();
-        conversationHistory.pop();          // don't poison the history with a failed turn
-        addMessage('assistant', t('chat.err').replace('%m', error.message));
+        if (typing) {
+            typing.remove();
+            typing = null;
+        }
+        if (userTurnId !== null) removeTurnById(userTurnId);
+        if (myGen !== conversationGen) return;
+
+        const errText = abortReason === 'total-timeout'
+            ? t('chat.timeout')
+            : abortReason === 'idle-timeout'
+                ? t('chat.streamTimeout')
+                : ((error && error.name === 'AbortError')
+                    ? t('chat.timeout')
+                    : ((error && error.message) ? error.message : t('chat.apiError')));
+        const displayErr = t('chat.err').replace('%m', errText);
+        addMessage('assistant', displayErr, { plainText: true });
+        announceStatus(displayErr);
+    } finally {
+        clearTimeout(totalTimer);
+        if (typing) typing.remove();
+        if (activeSendToken === myToken) {
+            activeAbort = null;
+            isSending = false;
+            setBusy(false);
+        }
     }
-    sendBtn.disabled = false;
-    sendBtn.removeAttribute('aria-busy');
-    userInputEl.focus();
 }
 
-// Reads the Worker's SSE relay and paints tokens as they arrive. Returns the
-// full reply so the caller can append it to the conversation history.
-async function streamReply(response, typing) {
+// Reads the Worker's SSE relay and paints tokens as they arrive into a
+// non-live visual bubble. Returns completion status so interrupted replies
+// are flagged visually and kept out of conversation history.
+async function streamReply(response, typing, { myGen, signal, getAbortReason, onIdleTimeout }) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '';
     let text = '';
-    let live = null;
+    let msgEl = null;
+    let liveBody = null;
+    let textNode = null;
     let queued = false;
+    let rafId = null;
     let pending = '';
-    let textNode;
+    let streamError = null;
+    let invalidPayload = false;
+    let idleTimer = null;
+
+    const clearIdle = () => {
+        if (idleTimer !== null) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+        }
+    };
+    const armIdle = () => {
+        clearIdle();
+        idleTimer = setTimeout(() => {
+            onIdleTimeout();
+            reader.cancel().catch(() => { /* already closed */ });
+        }, STREAM_IDLE_TIMEOUT_MS);
+    };
+    const onSignalAbort = () => {
+        reader.cancel().catch(() => { /* already closed */ });
+    };
+    signal.addEventListener('abort', onSignalAbort, { once: true });
 
     // Append only new text while streaming; format once at finalization.
     const paint = () => {
-        if (queued || !live) return;
+        if (queued || !liveBody) return;
         queued = true;
-        requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
             queued = false;
-            if (!live) return;
-            textNode.appendData(pending);
-            pending = '';
-            scrollChatToEnd();
+            rafId = null;
+            if (!liveBody || myGen !== conversationGen) return;
+            if (pending) {
+                textNode.appendData(pending);
+                pending = '';
+                maybeScrollToLatest(false);
+            }
         });
     };
 
+    const parser = createSSEParser(evt => {
+        if (evt.type === 'done') return;
+        if (evt.event === 'error') {
+            throw new Error(evt.data || t('chat.apiError'));
+        }
+        if (evt.event !== 'message') return;
+
+        let json;
+        try {
+            json = JSON.parse(evt.data);
+        } catch {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (!json || typeof json !== 'object') {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (json.error) {
+            throw new Error(extractErrorMessage(json, t('chat.apiError')));
+        }
+        if (json.choices !== undefined && !Array.isArray(json.choices)) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+
+        const choice = Array.isArray(json.choices) ? json.choices[0] : undefined;
+        if (choice !== undefined && (choice === null || typeof choice !== 'object')) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        const deltaObj = choice ? choice.delta : undefined;
+        if (deltaObj !== undefined && (deltaObj === null || typeof deltaObj !== 'object')) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        // Absent or null content is a metadata-only chunk: OpenRouter's role-only
+        // opening chunk sends {"role":"assistant","content":null}.
+        if (!deltaObj || deltaObj.content === undefined || deltaObj.content === null) {
+            return;
+        }
+        if (typeof deltaObj.content !== 'string') {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+
+        const delta = deltaObj.content;
+        if (!delta) return;
+
+        // Swap the thinking dots for a real bubble on the first token.
+        if (!liveBody) {
+            typing.remove();
+            msgEl = createMessageElement('assistant', '', { streaming: true });
+            chatMessagesEl.appendChild(msgEl);
+            liveBody = msgEl.querySelector('.msg-body');
+            textNode = liveBody.appendChild(document.createTextNode(''));
+            maybeScrollToLatest(false);
+        }
+        text += delta;
+        pending += delta;
+        paint();
+    });
+
     try {
+        armIdle();
         for (;;) {
             const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-
-            // SSE frames are blank-line separated; keep the partial tail back.
-            const frames = buffer.split('\n\n');
-            buffer = frames.pop();
-
-            for (const frame of frames) {
-                for (const line of frame.split('\n')) {
-                    if (!line.startsWith('data:')) continue;
-                    const payload = line.slice(5).trim();
-                    if (!payload || payload === '[DONE]') continue;
-
-                    let json;
-                    try { json = JSON.parse(payload); } catch (err) { continue; }
-                    if (json.error) throw new Error(json.error.message || 'Error en la API');
-
-                    const delta = json.choices?.[0]?.delta?.content;
-                    if (!delta) continue;
-
-                    // Swap the thinking dots for a real bubble on the first token.
-                    if (!live) {
-                        typing.remove();
-                        live = addMessage('assistant', '').querySelector('.msg-body');
-                        live.classList.add('streaming');
-                        textNode = live.appendChild(document.createTextNode(''));
-                    }
-                    text += delta;
-                    pending += delta;
-                    paint();
-                }
+            if (myGen !== conversationGen) {
+                return { status: 'aborted', text: '', msgEl: null };
             }
+            if (done) break;
+            armIdle();
+            parser.feed(decoder.decode(value, { stream: true }));
+            if (parser.isCompleted()) break;
         }
+        clearIdle();
+        if (!parser.isCompleted()) {
+            const tail = decoder.decode();
+            if (tail) parser.feed(tail);
+        }
+    } catch (err) {
+        streamError = err;
     } finally {
-        reader.cancel().catch(() => { /* already closed */ });
-        typing.remove();
-        text = text.trim();
-        if (live) {
-            live.classList.remove('streaming');
-            live.innerHTML = renderMarkdown(text || t('chat.empty'));
-            live = null; // Ignore any queued frame after finalization.
-            scrollChatToEnd();
+        clearIdle();
+        signal.removeEventListener('abort', onSignalAbort);
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
         }
+        reader.cancel().catch(() => { /* already closed */ });
+        try { reader.releaseLock(); } catch { /* ignore */ }
+        typing.remove();
     }
-    if (!textNode) addMessage('assistant', t('chat.empty'));
-    return text;
+
+    if (myGen !== conversationGen) {
+        return { status: 'aborted', text: '', msgEl: null };
+    }
+
+    const summary = parser.finish();
+    const trimmedText = text.trim();
+    const abortReason = getAbortReason();
+
+    if (!streamError && summary.completed && !abortReason) {
+        if (liveBody) {
+            liveBody.classList.remove('streaming');
+            liveBody.innerHTML = renderMarkdown(trimmedText || t('chat.empty'));
+            msgEl.removeAttribute('aria-busy');
+            msgEl.removeAttribute('aria-live');
+            liveBody = null;
+            maybeScrollToLatest(false);
+        } else {
+            msgEl = addMessage('assistant', t('chat.empty'));
+        }
+        return { status: 'complete', text: trimmedText, msgEl };
+    }
+
+    let reason;
+    if (abortReason === 'idle-timeout') {
+        reason = t('chat.streamTimeout');
+    } else if (abortReason === 'total-timeout') {
+        reason = t('chat.timeout');
+    } else if (streamError && streamError.name !== 'AbortError' && streamError.message) {
+        reason = streamError.message;
+    } else {
+        reason = t('chat.interrupted');
+    }
+
+    if (liveBody) {
+        liveBody.classList.remove('streaming');
+        liveBody.innerHTML = renderMarkdown(trimmedText);
+        const noteEl = document.createElement('p');
+        noteEl.className = 'msg-note';
+        noteEl.textContent = reason;
+        liveBody.appendChild(noteEl);
+        msgEl.classList.add('is-interrupted');
+        msgEl.removeAttribute('aria-busy');
+        msgEl.removeAttribute('aria-live');
+        liveBody = null;
+        maybeScrollToLatest(false);
+        return { status: 'interrupted', text: trimmedText, reason, msgEl };
+    }
+
+    if ((streamError || abortReason) && !invalidPayload) {
+        throw new Error(reason);
+    }
+    return { status: 'interrupted', text: '', reason, msgEl: null };
 }
 
-function addMessage(role, content) {
+function createMessageElement(role, content, options = {}) {
+    const { streaming = false, interrupted = false, note = '', plainText = false } = options;
     const div = document.createElement('div');
-    div.className = `message ${role}`;
+    div.className = `message ${role}${interrupted ? ' is-interrupted' : ''}`;
+    if (streaming) {
+        div.setAttribute('aria-live', 'off');
+        div.setAttribute('aria-busy', 'true');
+    }
     const avatar = role === 'user' ? '/' : 'CF';
     const label = role === 'user' ? t('chat.you') : t('chat.assistant');
     div.innerHTML = `
         <div class="message-header">
             <div class="msg-avatar" aria-hidden="true">${avatar}</div>
-            <span class="msg-label">${label}</span>
+            <span class="msg-label"></span>
         </div>
-        <div class="msg-body">${role === 'user' ? escapeHtml(content) : (content ? renderMarkdown(content) : '')}</div>
+        <div class="msg-body${streaming ? ' streaming' : ''}"></div>
     `;
+    div.querySelector('.msg-label').textContent = label;
+    const body = div.querySelector('.msg-body');
+    if (content) {
+        body.innerHTML = (role === 'user' || plainText) ? escapeHtml(content) : renderMarkdown(content);
+    }
+    if (note) {
+        const noteEl = document.createElement('p');
+        noteEl.className = 'msg-note';
+        noteEl.textContent = note;
+        body.appendChild(noteEl);
+    }
+    return div;
+}
+
+function addMessage(role, content, options = {}) {
+    const { forceScroll = false, ...rest } = options;
+    const div = createMessageElement(role, content, rest);
     chatMessagesEl.appendChild(div);
-    scrollChatToEnd();
+    maybeScrollToLatest(forceScroll);
     return div;
 }
 
@@ -1396,6 +2027,8 @@ function goTo(hash) {
 
 function askAssistant(question) {
     goTo('#chat');
+    if (isSending) return;
+    kickChatDeps();
     userInputEl.value = question;
     sendMessage();
 }

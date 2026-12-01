@@ -880,8 +880,8 @@
         </div>
     </header>
     <figure class="chat-frame reveal reveal-delay-1" aria-labelledby="chatFigureLabel">
-            <div class="loading-overlay" id="loadingOverlay">
-                <div class="loader"></div>
+            <div class="loading-overlay hidden" id="loadingOverlay" hidden>
+                <div class="loader" aria-hidden="true"></div>
                 <div class="loader-text" data-i18n="chat.loading">Loading models…</div>
             </div>
 
@@ -910,19 +910,33 @@
                         <option value="" data-i18n="chat.modelPrompt">Model…</option>
                     </select>
                 </div>
-                <p class="advanced-hint" id="modelsStatus" role="status"></p>
+                <div class="advanced-status-row">
+                    <p class="advanced-hint" id="modelsStatus" role="status"></p>
+                    <button type="button" class="toolbar-btn retry-btn" id="retryModelsBtn" data-i18n="chat.retry" hidden>Retry</button>
+                </div>
                 <input type="hidden" id="selectedModel" value="">
             </div>
 
-            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with the assistant" data-i18n-attr="aria-label:chat.log" tabindex="0">
-                <div class="message assistant">
-                    <div class="message-header">
-                        <div class="msg-avatar" aria-hidden="true">CF</div>
-                        <span class="msg-label" data-i18n="chat.assistant">Assistant</span>
+            <div class="chat-log-wrap">
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="off" aria-label="Conversation with the assistant" data-i18n-attr="aria-label:chat.log" tabindex="0">
+                    <div class="message assistant">
+                        <div class="message-header">
+                            <div class="msg-avatar" aria-hidden="true">CF</div>
+                            <span class="msg-label" data-i18n="chat.assistant">Assistant</span>
+                        </div>
+                        <div class="msg-body" data-i18n="chat.greeting">Hi! I’m Constantino’s assistant. What would you like to know about him?</div>
                     </div>
-                    <div class="msg-body" data-i18n="chat.greeting">Hi! I’m Constantino’s assistant. What would you like to know about him?</div>
                 </div>
+                <button type="button" class="chat-jump-btn" id="jumpLatestBtn" hidden>
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                    <span data-i18n="chat.jumpLatest">Jump to latest</span>
+                </button>
+                <div class="visually-hidden" id="chatLiveStatus" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
+
+            <noscript>
+                <p class="chat-noscript">JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.</p>
+            </noscript>
 
             <div class="chat-suggestions" id="chatSuggestions">
                 <button type="button" class="suggestion" data-i18n="chat.s1">What is he working on at Apple?</button>
