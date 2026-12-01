@@ -57,6 +57,7 @@
       "headline": "Datagentra: caso de estudio de un analista Text-to-SQL local",
       "description": "Arquitectura, control SQL de solo lectura a nivel de aplicación, decisiones de diseño y ejecución real de Datagentra, hecho con Python, FastAPI, LangChain y React.",
       "inLanguage": "es",
+      "dateModified": "2026-12-01",
       "isPartOf": { "@id": "https://constantinoferrucci.com.ar/#website" },
       "author": { "@id": "https://constantinoferrucci.com.ar/#person" },
       "about": {
@@ -327,6 +328,33 @@
             color: var(--ink-muted);
             line-height: 1.6;
         }
+        .cs-shot {
+            margin: 4px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .cs-shot picture {
+            display: block;
+            max-width: 100%;
+        }
+        .cs-shot img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            box-sizing: border-box;
+            border: 1px solid var(--line-strong);
+            background: var(--bg-inset);
+        }
+        .cs-shot figcaption {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--ink-muted);
+            line-height: 1.6;
+        }
 
         .cs-decisions {
             display: grid;
@@ -427,6 +455,25 @@
             line-height: 1.65;
         }
         .cs-scope-box .plate-points strong { color: var(--ink); font-weight: 600; }
+        .cs-scope-note {
+            max-width: 68ch;
+            font-size: var(--text-sm);
+            line-height: 1.65;
+            color: var(--ink-secondary);
+            padding: 12px 14px;
+            background: var(--bg-inset);
+            border: 1px solid var(--line);
+        }
+        .cs-scope-note strong { color: var(--ink); font-weight: 600; }
+        .cs-scope-box code {
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--ink);
+            background: var(--bg-inset);
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+        }
+        .cs-scope-note code { background: var(--bg-sheet); }
 
         .cs-run-foot {
             padding: 12px 18px;
@@ -487,7 +534,7 @@
                 <div class="cs-hero-inner">
                     <div class="cs-hero-meta">
                         <span class="fig-label">CASO DE ESTUDIO &middot; PROYECTO PRINCIPAL</span>
-                        <span>Licencia MIT &middot; Repositorio p&uacute;blico (mar &ndash; abr 2026)</span>
+                        <span>Licencia MIT &middot; Repositorio p&uacute;blico (mar &ndash; dic 2026)</span>
                     </div>
                     <h1 class="cs-title">Datagentra</h1>
                     <p class="cs-lead">Analista de datos aut&oacute;nomo en lenguaje natural que planifica la consulta, genera SQL, la ejecuta detr&aacute;s de un control de solo lectura a nivel de aplicaci&oacute;n y transmite un resumen y un gr&aacute;fico al navegador.</p>
@@ -750,7 +797,14 @@ LIMIT 5</code></pre>
             <div class="cs-run-block">
                 <span class="cs-block-kicker">Titular del resumen y visualizaci&oacute;n</span>
                 <blockquote class="cs-quote" lang="en">&ldquo;Home &amp; Kitchen leads the top five categories with 747 orders, while the group is tightly clustered within 124 orders overall.&rdquo;</blockquote>
-                <p class="cs-credit">Renderizado junto a un gr&aacute;fico de barras horizontales titulado <em lang="en">Top Product Categories by Orders</em>. Ejemplo tomado de la captura propia del repositorio (base de datos SQLite de comercio electr&oacute;nico por defecto, OpenAI gpt-5.4).</p>
+                <figure class="cs-shot">
+                    <picture>
+                        <source type="image/avif" srcset="/assets/img/projects/datagentra-run-800.avif 800w, /assets/img/projects/datagentra-run-1280.avif 1280w" sizes="(min-width: 1100px) 1040px, 100vw">
+                        <source type="image/webp" srcset="/assets/img/projects/datagentra-run-800.webp 800w, /assets/img/projects/datagentra-run-1280.webp 1280w" sizes="(min-width: 1100px) 1040px, 100vw">
+                        <img src="/assets/img/projects/datagentra-run-1280.jpg" width="1280" height="390" loading="lazy" decoding="async" alt="Pantalla de chat de Datagentra con la pregunta &quot;What are the top 5 product categories by number of orders?&quot;, un resumen que se&ntilde;ala que Home &amp; Kitchen lidera con 747 pedidos y un gr&aacute;fico de barras horizontales titulado Top Product Categories by Orders desde Home &amp; Kitchen (747) hasta Computers &amp; Laptops (623).">
+                    </picture>
+                    <figcaption>Captura del repositorio de Datagentra (OpenAI gpt-5.4, conjunto de datos de comercio electr&oacute;nico por defecto).</figcaption>
+                </figure>
             </div>
         </div>
     </section>
@@ -879,11 +933,11 @@ LIMIT 5</code></pre>
 
         <div class="cs-scope-box">
             <p class="cs-scope-lead">Datagentra fue dise&ntilde;ado como una herramienta local de an&aacute;lisis para un solo usuario: una fuente de datos activa por vez, historial guardado en SQLite local y sin dependencias externas m&aacute;s all&aacute; del modelo elegido.</p>
+            <p class="cs-scope-note"><strong>&Uacute;ltima pasada de calidad (dic 2026):</strong> Sum&oacute; CI en GitHub Actions, tablas de resultados paginadas y ordenables, l&iacute;mite de filas configurable (<code>MAX_ROWS</code>), cach&eacute; para preguntas sugeridas, errores legibles de proveedores LLM, archivos temporales multiplataforma (<code>tempfile.gettempdir</code>, corrigiendo Windows), limpieza de componentes obsoletos y un README reescrito con diagramas Mermaid.</p>
             <ul class="plate-points">
-                <li><strong>Seguridad a nivel de motor y control de acceso:</strong> Reemplazar el bloqueo por palabras clave con validaci&oacute;n por AST SQL, activar sesiones de solo lectura en el propio motor y sumar autenticaci&oacute;n junto a pol&iacute;ticas CORS acotadas antes de exponer la API en red.</li>
-                <li><strong>Ejecuci&oacute;n unificada y conexiones persistentes:</strong> Consolidar las rutas bloqueante y en streaming en un solo ejecutor compartido, asegurar un enrutamiento uniforme de todas las fuentes de datos y persistir conexiones externas de forma segura entre reinicios.</li>
-                <li><strong>Integraci&oacute;n continua y mayor cobertura de pruebas:</strong> Incorporar CI automatizado y extender las pruebas m&aacute;s all&aacute; de los mocks unitarios para cubrir streaming NDJSON, bases externas, planillas y parseo de eventos en el frontend.</li>
-                <li><strong>Mejor ergonom&iacute;a en resultados grandes y empaquetado productivo:</strong> Agregar tope configurable de filas, paginaci&oacute;n en tablas, cach&eacute; por hash de esquema para preguntas sugeridas e im&aacute;genes Docker de producci&oacute;n.</li>
+                <li><strong>Seguridad SQL a nivel de motor:</strong> Reemplazar el bloqueo por palabras clave con validaci&oacute;n por AST SQL y activar sesiones nativas de solo lectura en la base de datos (el control a nivel de aplicaci&oacute;n sigue igual).</li>
+                <li><strong>Control de acceso a la API:</strong> Sumar autenticaci&oacute;n en la API y restringir los or&iacute;genes CORS (hoy configurados con <code>allow_origins=["*"]</code>) antes de exponer el backend en red.</li>
+                <li><strong>Ejecuci&oacute;n unificada y conexiones persistentes:</strong> Unificar <code>/api/ask</code> con la ruta en streaming y persistir las conexiones a bases de datos externas entre reinicios.</li>
             </ul>
         </div>
     </section>
@@ -905,7 +959,7 @@ docker compose up --build</code></pre>
                 <p class="cs-credit">Configur&aacute; una clave de OpenAI o apunt&aacute; <code>LLM_PROVIDER=ollama</code> a tu instancia local de Ollama en <code>backend/.env</code> y abr&iacute; <code>http://localhost:5173</code>. El stack crea la base SQLite de ejemplo de 15 tablas, espera el healthcheck <code>/health</code> de FastAPI y levanta la interfaz en React.</p>
             </div>
             <div class="cs-run-foot">
-                <strong>Pruebas en el repositorio:</strong> 76 tests de backend con LLMs simulados (<code>pytest</code>), que cubren el planificador, el bucle de reintentos SQL, el control de solo lectura, el historial de conversaciones, la carga de archivos, los endpoints y la f&aacute;brica de proveedores.
+                <strong>Controles automatizados en el repositorio:</strong> 87 tests de backend con LLMs simulados (<code>pytest</code>) y 15 tests de frontend en 2 archivos (<code>Vitest</code>), ejecutados en GitHub Actions CI en cada push y PR junto con <code>ruff</code>, <code>ESLint</code> y un build de producci&oacute;n (<code>npm run build</code>).
             </div>
         </div>
     </section>

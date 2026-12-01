@@ -57,6 +57,7 @@
       "headline": "Datagentra: Local-First Text-to-SQL Analyst Case Study",
       "description": "Architecture, application-layer read-only SQL guard, design tradeoffs, and live run from Datagentra, built with Python, FastAPI, LangChain, and React.",
       "inLanguage": "en",
+      "dateModified": "2026-12-01",
       "isPartOf": { "@id": "https://constantinoferrucci.com.ar/#website" },
       "author": { "@id": "https://constantinoferrucci.com.ar/#person" },
       "about": {
@@ -327,6 +328,33 @@
             color: var(--ink-muted);
             line-height: 1.6;
         }
+        .cs-shot {
+            margin: 4px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .cs-shot picture {
+            display: block;
+            max-width: 100%;
+        }
+        .cs-shot img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            box-sizing: border-box;
+            border: 1px solid var(--line-strong);
+            background: var(--bg-inset);
+        }
+        .cs-shot figcaption {
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            color: var(--ink-muted);
+            line-height: 1.6;
+        }
 
         .cs-decisions {
             display: grid;
@@ -427,6 +455,25 @@
             line-height: 1.65;
         }
         .cs-scope-box .plate-points strong { color: var(--ink); font-weight: 600; }
+        .cs-scope-note {
+            max-width: 68ch;
+            font-size: var(--text-sm);
+            line-height: 1.65;
+            color: var(--ink-secondary);
+            padding: 12px 14px;
+            background: var(--bg-inset);
+            border: 1px solid var(--line);
+        }
+        .cs-scope-note strong { color: var(--ink); font-weight: 600; }
+        .cs-scope-box code {
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--ink);
+            background: var(--bg-inset);
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+        }
+        .cs-scope-note code { background: var(--bg-sheet); }
 
         .cs-run-foot {
             padding: 12px 18px;
@@ -487,7 +534,7 @@
                 <div class="cs-hero-inner">
                     <div class="cs-hero-meta">
                         <span class="fig-label">CASE STUDY &middot; FLAGSHIP PROJECT</span>
-                        <span>MIT License &middot; Public repository (Mar &ndash; Apr 2026)</span>
+                        <span>MIT License &middot; Public repository (Mar &ndash; Dec 2026)</span>
                     </div>
                     <h1 class="cs-title">Datagentra</h1>
                     <p class="cs-lead">Autonomous natural-language data analyst that plans a query, generates SQL, executes it behind an application-layer read-only guard, and streams a summary and chart to the browser.</p>
@@ -750,7 +797,14 @@ LIMIT 5</code></pre>
             <div class="cs-run-block">
                 <span class="cs-block-kicker">Generated summary headline &amp; visual</span>
                 <blockquote class="cs-quote">&ldquo;Home &amp; Kitchen leads the top five categories with 747 orders, while the group is tightly clustered within 124 orders overall.&rdquo;</blockquote>
-                <p class="cs-credit">Rendered alongside a horizontal bar chart titled <em>Top Product Categories by Orders</em>. Example taken from the repository's own screenshot (default e-commerce SQLite dataset, OpenAI gpt-5.4).</p>
+                <figure class="cs-shot">
+                    <picture>
+                        <source type="image/avif" srcset="/assets/img/projects/datagentra-run-800.avif 800w, /assets/img/projects/datagentra-run-1280.avif 1280w" sizes="(min-width: 1100px) 1040px, 100vw">
+                        <source type="image/webp" srcset="/assets/img/projects/datagentra-run-800.webp 800w, /assets/img/projects/datagentra-run-1280.webp 1280w" sizes="(min-width: 1100px) 1040px, 100vw">
+                        <img src="/assets/img/projects/datagentra-run-1280.jpg" width="1280" height="390" loading="lazy" decoding="async" alt="Datagentra chat screen showing the question &quot;What are the top 5 product categories by number of orders?&quot;, a summary noting Home &amp; Kitchen leads with 747 orders, and a horizontal bar chart titled Top Product Categories by Orders from Home &amp; Kitchen (747) to Computers &amp; Laptops (623).">
+                    </picture>
+                    <figcaption>Screenshot from the Datagentra repository (OpenAI gpt-5.4, default e-commerce dataset).</figcaption>
+                </figure>
             </div>
         </div>
     </section>
@@ -879,11 +933,11 @@ LIMIT 5</code></pre>
 
         <div class="cs-scope-box">
             <p class="cs-scope-lead">Datagentra was built as a local, single-user analyst tool: one active data source at a time, local SQLite conversation persistence, and zero external dependencies beyond the chosen LLM.</p>
+            <p class="cs-scope-note"><strong>Latest quality pass (Dec 2026):</strong> Shipped GitHub Actions CI, paginated and sortable result tables, a configurable <code>MAX_ROWS</code> row limit, cached suggested questions, readable LLM provider errors, cross-platform temp files (<code>tempfile.gettempdir</code>, fixing Windows), removal of deprecated components, and a rewritten README with Mermaid diagrams.</p>
             <ul class="plate-points">
-                <li><strong>Database-grade safety and access control:</strong> Replace keyword blocking with SQL AST allowlisting, enforce read-only sessions at the database driver level, and add authentication plus explicit CORS policies before any network deployment.</li>
-                <li><strong>Unified execution and durable connections:</strong> Consolidate blocking and streaming query paths onto one shared runner, ensure every data source routes consistently across schema and query endpoints, and persist external database connections securely across restarts.</li>
-                <li><strong>Continuous integration and wider test coverage:</strong> Add automated CI workflows and expand testing beyond mocked unit checks to cover NDJSON streaming, external database connectors, spreadsheet ingestion, and frontend stream parsing.</li>
-                <li><strong>Large-result ergonomics and production packaging:</strong> Add configurable row ceilings, table pagination, schema-hash caching for suggested questions, and production container builds.</li>
+                <li><strong>Database-level SQL safety:</strong> Replace keyword blocking with SQL AST allowlisting and enforce database-native read-only sessions (the application-layer guard is unchanged).</li>
+                <li><strong>API access control:</strong> Add API authentication and restrict CORS origins (currently <code>allow_origins=["*"]</code>) before exposing the backend on a network.</li>
+                <li><strong>Unified execution and durable connections:</strong> Unify <code>/api/ask</code> with the streaming query path and persist external database connections across restarts.</li>
             </ul>
         </div>
     </section>
@@ -905,7 +959,7 @@ docker compose up --build</code></pre>
                 <p class="cs-credit">Set an OpenAI API key or point <code>LLM_PROVIDER=ollama</code> at your local Ollama server in <code>backend/.env</code>, then open <code>http://localhost:5173</code>. The stack seeds the 15-table SQLite sample database, waits for the FastAPI <code>/health</code> check, and starts the React UI.</p>
             </div>
             <div class="cs-run-foot">
-                <strong>Automated checks in the repo:</strong> 76 backend tests with mocked LLMs (<code>pytest</code>), covering the planner, SQL retry loop, read-only guard, conversation store, file loader, API endpoints, and provider factory.
+                <strong>Automated checks in the repo:</strong> 87 backend tests with mocked LLMs (<code>pytest</code>) and 15 frontend tests across 2 files (<code>Vitest</code>), all run in GitHub Actions CI on every push and PR together with <code>ruff</code>, <code>ESLint</code>, and a production build (<code>npm run build</code>).
             </div>
         </div>
     </section>
