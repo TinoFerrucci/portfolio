@@ -273,7 +273,7 @@ const I18N = {
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
         'hero.tag': 'Open to international opportunities',
-        'hero.sub': "I build RAG and agent systems, and I teach Computer Vision.",
+        'hero.sub': "I build AI assistants that connect language models to documents and APIs. I also teach computer vision at UNR.",
         'hero.ctaChat': "Ask my assistant",
         'hero.ctaCv': "Download CV",
         'hero.title': "Senior GenAI Engineer.",
@@ -420,7 +420,7 @@ const I18N = {
         'pr.more': 'More on GitHub',
 
         'ct.label': 'contact', 'ct.title': "Get in touch",
-        'ct.desc': "I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering.",
+        'ct.desc': "I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering: full-time or contract, remote, hybrid or on-site, and open to relocation.",
         'ct.email': 'Email me',
         'ft.made': 'Built by', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Skip to content', 'a11y.nav': 'Main navigation',
@@ -685,7 +685,7 @@ const I18N = {
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
         'hero.tag': 'Abierto a oportunidades internacionales',
-        'hero.sub': "Desarrollo sistemas RAG y sistemas de agentes, y enseño visión por computadora.",
+        'hero.sub': "Desarrollo asistentes de IA que conectan modelos de lenguaje con documentos y API. También enseño visión por computadora en la UNR.",
         'hero.ctaChat': "Preguntar a mi asistente",
         'hero.ctaCv': "Descargar CV",
         'hero.title': "Ingeniero sénior de IA generativa.",
@@ -832,7 +832,7 @@ const I18N = {
         'pr.more': 'Más en GitHub',
 
         'ct.label': 'contacto', 'ct.title': "Contacto",
-        'ct.desc': "Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend.",
+        'ct.desc': "Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend: en relación de dependencia o por contrato, en modalidad remota, híbrida o presencial, y con disposición a mudarme.",
         'ct.email': 'Escribime',
         'ft.made': 'Hecho por', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Saltar al contenido', 'a11y.nav': 'Navegación principal',
