@@ -50,11 +50,13 @@
 
 ## Flagship projects
 
-- [Datagentra](https://github.com/TinoFerrucci/Datagentra): five-step agent
-  that generates SQL from a plain-English question, executes it through a
-  read-only guard that blocks INSERT, UPDATE, DELETE and DROP, then summarizes
-  the result and suggests a chart. Runs on OpenAI or local Ollama with Docker
-  Compose.
+- [Datagentra](https://github.com/TinoFerrucci/Datagentra): six-step pipeline
+  that plans a plain-English question, generates SQL, runs it through an
+  application-layer read-only guard that blocks write and schema statements
+  (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more), then summarizes the
+  result and suggests a chart. Queries SQLite, PostgreSQL, MySQL or uploaded
+  CSV and Excel files. LangChain and FastAPI, on OpenAI or local Ollama, with
+  Docker Compose.
 - [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): matches a
   free-text project brief to people with relevant skills using embeddings, and
   explains why each person was selected. Python, FastAPI, React, TypeScript,

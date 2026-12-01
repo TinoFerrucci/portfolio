@@ -495,42 +495,42 @@
                 <div class="plate-schematic">
                     <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
                         <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 02: Datagentra architecture</title>
-                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">5-step agent generates SQL, passes through a read-only SQL guard blocking INSERT, UPDATE, DELETE and DROP before querying SQLite, running on OpenAI or Ollama with Docker Compose.</desc>
+                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">A six-step pipeline plans the query and generates SQL, which passes an application-layer read-only guard before it runs on SQLite, PostgreSQL, MySQL or uploaded CSV and Excel data, on OpenAI or Ollama with Docker Compose.</desc>
                         <rect class="svg-box" x="8" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">5-step agent</text>
-                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">SQL &middot; retry &middot; chart</text>
+                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">6-step pipeline</text>
+                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">plan &middot; SQL &middot; retry</text>
 
                         <path class="svg-wire" d="M158 48 L186 48"/>
                         <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
 
                         <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
                         <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Read-only guard</text>
-                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">blocks DML / DROP</text>
+                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">blocks writes / DDL</text>
 
                         <path class="svg-wire-accent" d="M352 48 L380 48"/>
                         <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
 
                         <rect class="svg-box" x="382" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQLite</text>
-                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQL, chart, summary</text>
+                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQL or files</text>
+                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQLite, Postgres, CSV</text>
 
                         <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
                         <rect class="svg-box" x="104" y="108" width="332" height="34"/>
                         <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI or Ollama &middot; Docker Compose</text>
                     </svg>
-                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">5-step agent <span class="flow-arrow">&rarr;</span> Read-only SQL guard <span class="flow-arrow">&rarr;</span> SQLite <span class="flow-arrow">&rarr;</span> SQL, chart, summary (OpenAI or Ollama)</p>
+                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">6-step pipeline <span class="flow-arrow">&rarr;</span> Read-only SQL guard <span class="flow-arrow">&rarr;</span> SQLite, PostgreSQL, MySQL or CSV <span class="flow-arrow">&rarr;</span> summary and chart (OpenAI or Ollama)</p>
                 </div>
                 <div class="plate-body">
                     <p class="plate-lead" data-i18n="pr.p3lead">Datagentra takes a question in plain English, generates SQL, explains the result, and suggests a chart.</p>
                     <ul class="plate-points">
-                        <li data-i18n="pr.p3a">Five-step agent: generate SQL, execute with retries, summarize, suggest a chart, and serialize</li>
-                        <li data-i18n="pr.p3b">Read-only engine that blocks INSERT, UPDATE, DELETE, and DROP outright</li>
-                        <li data-i18n="pr.p3c">Runs on OpenAI or locally via Ollama with three services orchestrated in Docker Compose</li>
+                        <li data-i18n="pr.p3a">Six-step pipeline: plan the query, generate SQL, execute with retries, summarize, suggest a chart, and respond</li>
+                        <li data-i18n="pr.p3b">Application-layer read-only guard that blocks write and schema statements (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more) before they reach the database</li>
+                        <li data-i18n="pr.p3c">Queries SQLite, PostgreSQL, MySQL or uploaded CSV and Excel files, on OpenAI or locally via Ollama, with Docker Compose</li>
                     </ul>
                 </div>
                 <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">5-step agent &middot; Read-only SQL guard &middot; OpenAI or Ollama</span>
-                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite</span>
+                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">6-step pipeline &middot; Read-only SQL guard &middot; OpenAI or Ollama</span>
+                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; FastAPI &middot; React &middot; TypeScript &middot; Docker &middot; Ollama &middot; SQLite</span>
                 </div>
             </article>
 
