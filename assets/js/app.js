@@ -268,6 +268,7 @@ const I18N = {
         'meta.og_image_alt': 'Constantino Ferrucci — Senior Generative AI Engineer, Montevideo, Uruguay',
         'nav.lang': 'ES — Cambiar a español', 'nav.langShort': 'ES',
         'nav.langHref': '/es/', 'nav.langCode': 'es',
+        'chat.notice': 'Messages and chat history are sent through OpenRouter to the selected AI provider. Do not include confidential information. Clearing the chat removes it from this page only.',
         'chat.noscript': 'JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.',
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
@@ -679,6 +680,7 @@ const I18N = {
         'meta.og_image_alt': 'Constantino Ferrucci — Ingeniero sénior de IA generativa, Montevideo, Uruguay',
         'nav.lang': 'EN — Switch to English', 'nav.langShort': 'EN',
         'nav.langHref': '/', 'nav.langCode': 'en',
+        'chat.notice': 'Los mensajes y el historial del chat se envían a través de OpenRouter al proveedor de IA seleccionado. No incluyas información confidencial. Al borrar el chat, el historial solo se elimina de esta página.',
         'chat.noscript': 'Se necesita JavaScript para usar el asistente interactivo. Podés contactar a Constantino directamente desde la <a href="#contact">sección de contacto</a>.',
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
