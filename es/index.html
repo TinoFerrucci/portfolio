@@ -557,7 +557,7 @@
                     <ul class="plate-points">
                         <li data-i18n="pr.p3a">El pipeline planifica la consulta, genera SQL, la ejecuta con reintentos, resume el resultado, sugiere un gráfico y responde.</li>
                         <li data-i18n="pr.p3b">Un control de solo lectura en la aplicación bloquea las sentencias de escritura y de esquema (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER y otras) antes de que lleguen a la base de datos.</li>
-                        <li data-i18n="pr.p3c">Consulta SQLite, PostgreSQL, MySQL o archivos CSV y Excel subidos. Funciona con OpenAI o con Ollama en local, con Docker Compose.</li>
+                        <li data-i18n="pr.p3c">Consulta SQLite, PostgreSQL, MySQL o archivos CSV y Excel subidos, con OpenAI o con Ollama en local. 87 tests de backend y 15 de frontend corren en CI con GitHub Actions.</li>
                     </ul>
                     <a class="plate-case" href="/es/projects/datagentra/" data-i18n-attr="href:pr.p3caseHref" data-i18n-html="pr.p3case">Leé el caso de estudio <span aria-hidden="true">&rarr;</span></a>
                 </div>
@@ -612,18 +612,18 @@
                     <p class="proj-flow-mobile" data-i18n-html="project.brief_cv_parsing_embeddings_fastapi_api_projects">Descripción y análisis de CV <span class="flow-arrow">&rarr;</span> Vectores <span class="flow-arrow">&rarr;</span> API en FastAPI (proyectos, candidatos y equipos) <span class="flow-arrow">&rarr;</span> React y SQLite</p>
                 </div>
                 <div class="plate-body">
-                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI compara la descripción de un proyecto con las habilidades de los candidatos. Recomienda perfiles para cada función e identifica las competencias que faltan.</p>
+                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI convierte un conjunto de currículos y la descripción de un proyecto en tres opciones de equipo explicadas (Lean, Balanced y Premium), con roles asignados y brechas de competencias.</p>
                     <ul class="plate-points">
-                        <li data-i18n="pr.p1a">El sistema compara las descripciones de proyectos en texto libre con los perfiles de los candidatos mediante vectores.</li>
-                        <li data-i18n="pr.p1b">Un servicio analiza los currículos y genera perfiles de competencias comparables.</li>
-                        <li data-i18n="pr.p1c">Cada recomendación explica por qué se seleccionó a esa persona.</li>
-                        <li data-i18n="pr.p1d">El backend en FastAPI separa los proyectos, los candidatos y los equipos en módulos de rutas. La interfaz usa React, TypeScript y Vite.</li>
-                        <li data-i18n="pr.p1e">Diseñado para universidades, hackatones y programas de innovación que forman equipos de manera manual.</li>
+                        <li data-i18n="pr.p1a">Las salidas estructuradas de OpenAI extraen roles, tecnologías, áreas de conocimiento y seniority de currículos en PDF o TXT y los guardan en SQLite.</li>
+                        <li data-i18n="pr.p1b">Los embeddings (text-embedding-3-small) preordenan a los candidatos cuando hay más de 15, antes de que el modelo arme los equipos.</li>
+                        <li data-i18n="pr.p1c">Cada equipo explica su sinergia, el rol de cada integrante y las competencias que le faltan.</li>
+                        <li data-i18n="pr.p1d">El backend en FastAPI y SQLModel separa proyectos, candidatos y equipos en módulos de rutas. La interfaz usa React 19, Vite, TypeScript y Tailwind CSS 4.</li>
+                        <li data-i18n="pr.p1e">Pensado para universidades, hackatones y programas de innovación. 19 tests de backend y 8 de frontend corren en CI con GitHub Actions.</li>
                     </ul>
                 </div>
                 <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Búsqueda vectorial &middot; Asignaciones explicadas &middot; FastAPI + React</span>
-                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite</span>
+                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Salidas estructuradas &middot; Equipos explicados &middot; FastAPI + React</span>
+                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; SQLModel &middot; OpenAI &middot; React &middot; TypeScript &middot; Vite &middot; Tailwind &middot; SQLite</span>
                 </div>
             </article>
 

@@ -525,7 +525,7 @@
                     <ul class="plate-points">
                         <li data-i18n="pr.p3a">Six-step pipeline: plan the query, generate SQL, execute with retries, summarize, suggest a chart, and respond</li>
                         <li data-i18n="pr.p3b">Application-layer read-only guard that blocks write and schema statements (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more) before they reach the database</li>
-                        <li data-i18n="pr.p3c">Queries SQLite, PostgreSQL, MySQL or uploaded CSV and Excel files, on OpenAI or locally via Ollama, with Docker Compose</li>
+                        <li data-i18n="pr.p3c">Queries SQLite, PostgreSQL, MySQL or uploaded CSV and Excel files, on OpenAI or locally via Ollama; 87 backend and 15 frontend tests run in GitHub Actions CI</li>
                     </ul>
                     <a class="plate-case" href="/projects/datagentra/" data-i18n-attr="href:pr.p3caseHref" data-i18n-html="pr.p3case">Read the case study <span aria-hidden="true">&rarr;</span></a>
                 </div>
@@ -580,18 +580,18 @@
                     <p class="proj-flow-mobile" data-i18n-html="project.brief_cv_parsing_embeddings_fastapi_api_projects">Brief + CV parsing <span class="flow-arrow">&rarr;</span> Embeddings <span class="flow-arrow">&rarr;</span> FastAPI API (projects / talent / teams) <span class="flow-arrow">&rarr;</span> React + SQLite</p>
                 </div>
                 <div class="plate-body">
-                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI matches a project brief in plain language to people with relevant skills. It recommends roles and identifies missing skills.</p>
+                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI turns a pool of CVs and a project brief into three explainable team options (Lean, Balanced and Premium), with role assignments and skill gaps.</p>
                     <ul class="plate-points">
-                        <li data-i18n="pr.p1a">Embeddings match free-text project briefs to candidate profiles in a talent pool</li>
-                        <li data-i18n="pr.p1b">CV parsing service that turns unstructured r&eacute;sum&eacute;s into structured, comparable skill profiles</li>
-                        <li data-i18n="pr.p1c">Each recommendation explains why the person was selected</li>
-                        <li data-i18n="pr.p1d">FastAPI backend split into projects, talent, and teams routers, paired with a React, TypeScript, and Vite front end</li>
-                        <li data-i18n="pr.p1e">Built for universities, hackathons, and innovation programmes that staff teams by hand</li>
+                        <li data-i18n="pr.p1a">OpenAI structured outputs extract roles, technologies, knowledge areas and seniority from PDF or TXT CVs into SQLite</li>
+                        <li data-i18n="pr.p1b">Embeddings (text-embedding-3-small) pre-rank candidates once the pool passes 15 people, before the model composes the teams</li>
+                        <li data-i18n="pr.p1c">Each team explains its synergy, the role of every member and the skill gaps it leaves</li>
+                        <li data-i18n="pr.p1d">FastAPI and SQLModel backend with projects, talent and teams routers; React 19, Vite, TypeScript and Tailwind CSS 4 front end</li>
+                        <li data-i18n="pr.p1e">Built for universities, hackathons and innovation programmes; 19 backend and 8 frontend tests run in GitHub Actions CI</li>
                     </ul>
                 </div>
                 <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Embeddings matching &middot; Explainable teams &middot; FastAPI + React</span>
-                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite</span>
+                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Structured outputs &middot; Explainable teams &middot; FastAPI + React</span>
+                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; SQLModel &middot; OpenAI &middot; React &middot; TypeScript &middot; Vite &middot; Tailwind &middot; SQLite</span>
                 </div>
             </article>
 

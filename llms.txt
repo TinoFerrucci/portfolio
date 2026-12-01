@@ -56,11 +56,14 @@
   (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more), then summarizes the
   result and suggests a chart. Queries SQLite, PostgreSQL, MySQL or uploaded
   CSV and Excel files. LangChain and FastAPI, on OpenAI or local Ollama, with
-  Docker Compose.
-- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): matches a
-  free-text project brief to people with relevant skills using embeddings, and
-  explains why each person was selected. Python, FastAPI, React, TypeScript,
-  Vite, SQLite.
+  Docker Compose. 87 backend and 15 frontend tests run in GitHub Actions CI.
+  [Case study](https://constantinoferrucci.com.ar/projects/datagentra/).
+- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): turns a pool of
+  CVs and a project brief into three explainable team options (Lean, Balanced
+  and Premium) with role assignments and skill gaps. OpenAI structured outputs
+  parse PDF or TXT CVs; embeddings pre-rank candidates in larger pools. FastAPI,
+  SQLModel, SQLite, React 19, Vite, TypeScript, Tailwind CSS 4. 19 backend and
+  8 frontend tests run in GitHub Actions CI.
 - [fastapi-fastmcp-autogen](https://github.com/TinoFerrucci/fastapi-fastmcp-autogen):
   serves the same handler as a REST endpoint and an MCP tool in both directions,
   building Pydantic models dynamically and generating Swagger docs. Python,
