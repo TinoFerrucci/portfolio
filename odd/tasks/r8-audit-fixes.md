@@ -15,13 +15,13 @@ Branch `feat/r8-audit-fixes`. Delivery `ask-on-risk`. No test runner: checks are
 
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
-| T1 | S1 | inline: langToggle accessible name, llms.txt H1, drop unused Space Grotesk, real Mono weight range | todo | |
-| T2 | S1 S3 | inline: responsive portrait (WebP/AVIF + srcset) | todo | |
-| T3 | S1 S3 | Herdr pfcx: Worker hardening (R8-01, R8-02 validation only, R8-18 server side, R8-22, R8-27 Vary) | done + verified V3, uncommitted | |
-| T4 | S1 S3 | Herdr pfagy: chat client robustness (R8-10, R8-14, R8-15, R8-16, R8-17, R8-18 client, R8-20, R8-21) | todo | |
-| T5 | S1 | Herdr (after T4): nav/palette/theme/i18n a11y and contrast (R8-08, R8-09, R8-11, R8-12, R8-13, R8-19) | todo | |
-| T6 | S1 S5 | Herdr (after T5): static /es/ page, hreflang, JSON-LD graph, sitemap (R8-06, R8-07) | todo | |
-| T7 | S1 S4 | Herdr pfoc: llms.txt in llmstxt.org format (Markdown links), no fact changes | done, uncommitted | |
+| T1 | S1 | inline: langToggle accessible name, drop unused Space Grotesk, real Mono weight range | done | 8dced04, 93306e6 |
+| T2 | S1 S3 | inline: responsive portrait (WebP/AVIF + srcset) | done | 3b6e198 |
+| T3 | S1 S3 | Herdr pfcx: Worker hardening (R8-01, R8-02 validation only, R8-18 server side, R8-22, R8-27 Vary); verified V3 | done | 00b1f50 |
+| T4 | S1 S3 | Herdr pfagy: chat client robustness; verified V4 + recheck; history trimming inline | done | 977d9b1, 4966244 |
+| T5 | S1 | Herdr pfagy: nav/palette/theme/i18n a11y and contrast (R8-08, R8-09, R8-11, R8-13, R8-19); R8-12 inline | done | bb994eb, 466e8a3 |
+| T6 | S1 S5 | Herdr pfoc generator + orchestrator wiring: static /es/, hreflang, JSON-LD graph, sitemap; verified V6 + recheck | done | 18e2f13 |
+| T7 | S1 S4 | Herdr pfoc: llms.txt in llmstxt.org format (Markdown links), no fact changes | done | e9042b5 |
 
 ## Log
 
@@ -47,4 +47,6 @@ Branch `feat/r8-audit-fixes`. Delivery `ask-on-risk`. No test runner: checks are
 - L21 T5 (pfagy) browser-verified: menu inert/Escape/focus return/anchor focus to H2; palette native dialog, labeled input, Close button, focus back to opener (with real focus), Ctrl+K; first visit follows OS without storing; explicit toggle stores; light theme renders; 0 console messages. Committed bb994eb.
 - L22 T6: pfoc generator (scripts/build-es.mjs, 573 lines) produced es/index.html (415 bindings, 0 missing keys, 14 assets ok) and sitemap with hreflang. Orchestrator: added ES/EN meta.* keys (translation of existing head copy, voseo register, hero wording "Ingeniero sénior de IA generativa"), hreflang in index.html, head-script redirect from / for stored or first-visit Spanish (never from /es/), URL-driven lang init, toggle and palette command navigate and store the choice, README regeneration docs. Browser: /es/ Spanish + assets; /es/#projects toggle -> /#projects stores en; stored es on /?x=1#experience -> /es/#experience; 0 console messages. V6 independent verifier (pfcx) running.
 - L23 V6 (pfcx): FAIL 6 blockers, all accepted: B1 toggle had no href; B2 storage-blocked Spanish browser could never reach English (redirect loop back to /es/); B3 palette CV command resolved to /es/assets on ES; B4 generator inserted data-i18n text as markup; B5 noscript chat notice English on /es/; B6 JSON-LD graph missing. One correction batch: orchestrator B1 (toggle is an <a> with data-i18n-attr href/hreflang/lang/aria-label, root-absolute), B2 (head redirect skipped when referrer is same-origin /es/), B3 (root-absolute CV), B5 (chat.noscript keys), B6 base graph (ProfilePage + WebSite + Person with @id refs) and a CSS fix so the <a> keeps 44x44; pfoc T6b: B4 text vs HTML insertion, ES ProfilePage transform, sitemap lastmod removed. Recheck limited to these.
+- L24 V6R (pfcx): B1, B3-B6 PASS; B2 still failed when the referrer is withheld. Second correction (same blocker): head script never infers a language when storage is blocked. Mocked head-script run, 8 scenarios correct. Committed 18e2f13.
+- L25 Advisor close-out: (1) client sent the full history, so the new Worker's 40-msg/24k-char/64 KiB limits would break long chats after deploy -> client trimming 30 msgs/16k chars + textarea maxlength 4000; browser: 10 sends with 3k-char replies max 11 msgs, 14 722 chars, 16.6 KB, all answered (4966244). (2) reveal default path (no reduced motion) verified on /es/#contact: jump to bottom and full scroll, 0 stuck .reveal. (3) Perf re-trace local Slow 4G/4x CPU: LCP 2692 ms vs live baseline 2566 ms, NOT comparable (local server has no compression, 61 KB wasted); no speed claim. Remaining bottleneck: render-blocking CSS (~554 ms). Lighthouse local mobile: / and /es/ 100/100/100/100, 0 failed. RDD: off (global) -> no native review. Codex worktree removed (clean).
 - L5 Owner decisions pending: Cloudflare AI-crawler policy and email obfuscation; Worker deploy (and moving off `prueba.` workers.dev); CV PDF corrections; facts/metrics for copy; assistant profile personal data; big features (case-study pages, /notes/, interactive FIG 01, RAG assistant).
