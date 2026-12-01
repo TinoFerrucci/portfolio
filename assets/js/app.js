@@ -1249,6 +1249,24 @@ const WORKER_URL = 'https://prueba.constantino-ferrucci.workers.dev';
 // 'gpt-5.6-terra-pro', so includes() could silently pick the wrong one.
 const DEFAULT_MODEL_ID = 'openai/gpt-5.6-terra';
 
+// Stay well under the Worker's request limits (worker/worker.js: MAX_MESSAGES 40,
+// MAX_TOTAL_CHARS 24 000, MAX_REQUEST_BYTES 64 KiB) so long conversations keep
+// working: the oldest turns are dropped first. 16 000 chars stays under the
+// byte cap even with multi-byte text and JSON escaping.
+const HISTORY_MAX_MESSAGES = 30;
+const HISTORY_MAX_CHARS = 16_000;
+
+function trimHistory(messages) {
+    const out = messages.slice();
+    let total = out.reduce((n, m) => n + m.content.length, 0);
+    while (out.length > 1 && (out.length > HISTORY_MAX_MESSAGES || total > HISTORY_MAX_CHARS)) {
+        total -= out.shift().content.length;
+        // The conversation sent upstream always starts with a visitor turn.
+        while (out.length > 1 && out[0].role !== 'user') total -= out.shift().content.length;
+    }
+    return out;
+}
+
 const MODELS_TIMEOUT_MS = 20_000;
 const CHAT_TOTAL_TIMEOUT_MS = 60_000;
 const STREAM_IDLE_TIMEOUT_MS = 20_000;
@@ -1835,9 +1853,9 @@ async function sendMessage() {
             status: 'pending'
         });
 
-        const outboundMessages = conversationTurns
+        const outboundMessages = trimHistory(conversationTurns
             .filter(turn => turn.gen === myGen && (turn.status === 'complete' || turn.id === userTurnId))
-            .map(({ role, content }) => ({ role, content }));
+            .map(({ role, content }) => ({ role, content })));
 
         const controller = new AbortController();
         const abortRequest = reason => {
