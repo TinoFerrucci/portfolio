@@ -38,7 +38,13 @@
     (function () {
         try {
             var t = localStorage.getItem('theme');
-            if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+            if (t === 'light' || t === 'dark') {
+                document.documentElement.setAttribute('data-theme', t);
+                var c = t === 'light' ? '#f6f5f1' : '#0e0e0c';
+                document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+                    m.setAttribute('content', c);
+                });
+            }
         } catch (e) { /* private mode or storage blocked: fall back to prefers-color-scheme */ }
     })();
     </script>
@@ -992,28 +998,28 @@
     </div>
 </footer>
 
-<div class="cmdk" id="cmdk" hidden>
-    <div class="cmdk-backdrop" id="cmdkBackdrop"></div>
-    <div class="cmdk-panel" role="dialog" aria-modal="true" aria-labelledby="cmdkLabel">
+<dialog class="cmdk" id="cmdk" aria-labelledby="cmdkLabel">
+    <div class="cmdk-panel">
         <h2 class="visually-hidden" id="cmdkLabel" data-i18n="cmd.title">Command palette</h2>
         <div class="cmdk-search">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <label class="visually-hidden" for="cmdkInput" data-i18n="cmd.inputLabel">Search commands</label>
             <input type="text" id="cmdkInput" autocomplete="off" spellcheck="false"
                    role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-autocomplete="list"
                    placeholder="Jump to a section, ask a question, change the theme…"
                    data-i18n-attr="placeholder:cmd.placeholder">
-            <kbd class="cmdk-esc">ESC</kbd>
+            <button type="button" class="cmdk-esc" id="cmdkClose" aria-label="Close command palette" data-i18n-attr="aria-label:cmd.closeBtn"><span data-i18n="cmd.closeAction">Close</span></button>
         </div>
-        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></ul>
+        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results" data-i18n-attr="aria-label:cmd.results"></ul>
         <div class="cmdk-foot">
             <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmd.nav">navigate</span></span>
             <span><kbd>&crarr;</kbd> <span data-i18n="cmd.run">run</span></span>
             <span><kbd>esc</kbd> <span data-i18n="cmd.close">close</span></span>
         </div>
     </div>
-</div>
+</dialog>
 
-<button type="button" class="to-top" id="toTop" aria-label="Back to top">
+<button type="button" class="to-top" id="toTop" aria-label="Back to top" data-i18n-attr="aria-label:a11y.top">
     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
 </button>
 

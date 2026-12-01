@@ -288,12 +288,16 @@ const I18N = {
         'flow.n5': 'Answer', 'flow.d5': 'Cited, traceable, and scored by the eval suite',
         'flow.loop': 'Evaluation, observability and feedback loops run back into retrieval &mdash; that is the part that keeps quality from drifting.',
         'cmd.title': 'Command palette', 'cmd.open': 'Open command palette',
+        'cmd.inputLabel': 'Search commands', 'cmd.results': 'Results',
+        'cmd.closeAction': 'Close', 'cmd.closeBtn': 'Close command palette',
         'cmd.placeholder': 'Jump to a section, ask a question, change the theme…',
         'cmd.nav': 'navigate', 'cmd.run': 'run', 'cmd.close': 'close',
         'cmd.empty': 'Nothing matches that.',
         'cmd.gNav': 'Go to', 'cmd.gAsk': 'Ask the assistant',
         'cmd.gSet': 'Settings', 'cmd.gLinks': 'Elsewhere',
-        'cmd.theme': 'Toggle light / dark theme', 'cmd.lang': 'Switch to Spanish',
+        'cmd.theme': 'Toggle light / dark theme',
+        'cmd.themeSystem': 'Use system theme', 'cmd.themeSystemHint': 'system',
+        'cmd.lang': 'Switch to Spanish',
         'cmd.cv': 'Download CV', 'cmd.github': 'Open GitHub', 'cmd.linkedin': 'Open LinkedIn',
         'cmd.email': 'Send an email',
         'exp.label': 'what i do',
@@ -688,12 +692,16 @@ const I18N = {
         'flow.n5': 'Respuesta', 'flow.d5': 'Citada, trazable y puntuada por la suite de evaluación',
         'flow.loop': 'La evaluación, la observabilidad y los feedback loops vuelven a alimentar la recuperación &mdash; esa es la parte que evita que la calidad se degrade.',
         'cmd.title': 'Paleta de comandos', 'cmd.open': 'Abrir la paleta de comandos',
+        'cmd.inputLabel': 'Buscar comandos', 'cmd.results': 'Resultados',
+        'cmd.closeAction': 'Cerrar', 'cmd.closeBtn': 'Cerrar paleta de comandos',
         'cmd.placeholder': 'Ir a una sección, preguntar algo, cambiar el tema…',
         'cmd.nav': 'moverse', 'cmd.run': 'ejecutar', 'cmd.close': 'cerrar',
         'cmd.empty': 'No hay nada que coincida.',
         'cmd.gNav': 'Ir a', 'cmd.gAsk': 'Preguntarle al asistente',
         'cmd.gSet': 'Ajustes', 'cmd.gLinks': 'En otro lado',
-        'cmd.theme': 'Cambiar tema claro / oscuro', 'cmd.lang': 'Cambiar a inglés',
+        'cmd.theme': 'Cambiar tema claro / oscuro',
+        'cmd.themeSystem': 'Usar tema del sistema', 'cmd.themeSystemHint': 'sistema',
+        'cmd.lang': 'Cambiar a inglés',
         'cmd.cv': 'Descargar CV', 'cmd.github': 'Abrir GitHub', 'cmd.linkedin': 'Abrir LinkedIn',
         'cmd.email': 'Enviar un mail',
         'exp.label': 'a qué me dedico',
@@ -868,19 +876,60 @@ applyLang(storedLang, storedLang === 'es' || document.documentElement.lang !== '
 
 // ==================== THEME ====================
 // Three states: explicit "light", explicit "dark", or unset = follow the OS.
+// Rendering is separated from persisting so first visits track OS changes
+// without writing to localStorage; only an explicit choice persists.
+const THEME_COLORS = { light: '#f6f5f1', dark: '#0e0e0c' };
 const themeToggle = document.getElementById('themeToggle');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
+function getStoredTheme() {
+    try {
+        const stored = localStorage.getItem('theme');
+        return (stored === 'light' || stored === 'dark') ? stored : null;
+    } catch (e) {
+        return null;
+    }
+}
+
 function currentTheme() {
-    return document.documentElement.getAttribute('data-theme')
-        || (systemDark.matches ? 'dark' : 'light');
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    return systemDark.matches ? 'dark' : 'light';
+}
+
+function syncThemeColorMeta(theme) {
+    const color = THEME_COLORS[theme] || THEME_COLORS.dark;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.setAttribute('content', color);
+    });
+}
+
+function syncThemeLabel() {
+    themeToggle.setAttribute('aria-label', t(currentTheme() === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
+}
+
+function renderTheme(override) {
+    if (override === 'light' || override === 'dark') {
+        document.documentElement.setAttribute('data-theme', override);
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    const effective = currentTheme();
+    syncThemeColorMeta(effective);
+    syncThemeLabel();
+    document.dispatchEvent(new CustomEvent('themechange', {
+        detail: { theme: effective, source: override ? 'explicit' : 'system' }
+    }));
 }
 
 function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked */ }
-    themeToggle.setAttribute('aria-label', t(theme === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
-    document.dispatchEvent(new CustomEvent('themechange'));
+    if (theme === 'light' || theme === 'dark') {
+        try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked */ }
+        renderTheme(theme);
+    } else {
+        try { localStorage.removeItem('theme'); } catch (e) { /* storage blocked */ }
+        renderTheme(null);
+    }
 }
 
 themeToggle.addEventListener('click', () => {
@@ -889,44 +938,204 @@ themeToggle.addEventListener('click', () => {
 });
 
 // The label describes the *next* state, so it has to follow a language change.
-document.addEventListener('langchange', () => {
-    themeToggle.setAttribute('aria-label', t(currentTheme() === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
-});
+document.addEventListener('langchange', syncThemeLabel);
 
 // Follow the OS while the user has not made an explicit choice
 systemDark.addEventListener('change', () => {
     if (!document.documentElement.hasAttribute('data-theme')) {
-        document.dispatchEvent(new CustomEvent('themechange'));
+        renderTheme(null);
     }
 });
 
-applyTheme(currentTheme());
+renderTheme(getStoredTheme());
+
+// ==================== OVERLAY & FOCUS HELPERS ====================
+// Single owner for document body scroll lock across modal overlays
+// (mobile drawer and command palette).
+const scrollLockOwners = new Set();
+
+function acquireScrollLock(owner) {
+    scrollLockOwners.add(owner);
+    document.body.style.overflow = 'hidden';
+}
+
+function releaseScrollLock(owner) {
+    scrollLockOwners.delete(owner);
+    if (scrollLockOwners.size === 0) {
+        document.body.style.overflow = '';
+    }
+}
+
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+        if (el.closest('[hidden], [inert]')) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+}
+
+function trapTabInContainer(event, container) {
+    if (event.key !== 'Tab') return;
+    const focusables = getFocusableElements(container);
+    if (!focusables.length) {
+        event.preventDefault();
+        return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (!container.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+    }
+}
+
+function findSectionHeading(target) {
+    if (!target) return null;
+    if (/^H[1-6]$/.test(target.tagName)) return target;
+    return target.querySelector('h1, h2, h3, h4, h5, h6') || target;
+}
+
+function focusHeadingTemporarily(heading) {
+    if (!heading) return;
+    if (!heading.hasAttribute('tabindex')) {
+        heading.setAttribute('tabindex', '-1');
+        heading.addEventListener('blur', () => {
+            if (heading.getAttribute('tabindex') === '-1') {
+                heading.removeAttribute('tabindex');
+            }
+        }, { once: true });
+    }
+    heading.focus({ preventScroll: true });
+}
+
+function navigateToSection(hash, { updateHash = false } = {}) {
+    const target = hash ? document.querySelector(hash) : null;
+    if (!target) return;
+    if (updateHash && window.location.hash !== hash) {
+        try { history.pushState(null, '', hash); } catch (e) { /* restricted history */ }
+    }
+    target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    focusHeadingTemporarily(findSectionHeading(target));
+}
 
 // ==================== MOBILE NAV ====================
 const hamburger = document.getElementById('hamburger');
 const navLinksEl = document.getElementById('navLinks');
 const navBackdrop = document.getElementById('navBackdrop');
+const mobileNavQuery = window.matchMedia('(max-width: 900px)');
 
-function setMenu(open) {
+// Background regions and other nav controls made inert while the mobile drawer
+// is open as a modal. #hamburger stays interactive so pointer users can close
+// via the X button; #navBackdrop stays clickable to dismiss.
+const drawerInertTargets = [
+    document.querySelector('.skip-link'),
+    document.getElementById('main'),
+    document.querySelector('footer.site-foot'),
+    document.getElementById('toTop'),
+    document.querySelector('.nav .brand'),
+    ...Array.from(document.querySelectorAll('.nav-actions > *')).filter(el => el !== hamburger)
+].filter(Boolean);
+
+function isMenuOpen() {
+    return hamburger.getAttribute('aria-expanded') === 'true';
+}
+
+function syncMenuLabel() {
+    const open = isMenuOpen();
+    hamburger.setAttribute('aria-label', t(open ? 'a11y.menuClose' : 'a11y.menu'));
+    if (open) {
+        navLinksEl.setAttribute('aria-label', t('a11y.nav'));
+    }
+}
+
+function setDrawerBackgroundInert(inert) {
+    drawerInertTargets.forEach(el => {
+        el.inert = inert;
+    });
+}
+
+function setMenu(open, { restoreFocus = false } = {}) {
+    const wasOpen = isMenuOpen();
+    if (open && !mobileNavQuery.matches) return;
+    if (open === wasOpen) {
+        syncMenuLabel();
+        return;
+    }
     navLinksEl.classList.toggle('mobile-open', open);
     navBackdrop.classList.toggle('visible', open);
     hamburger.setAttribute('aria-expanded', String(open));
-    hamburger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (open) navLinksEl.querySelector('.nav-link').focus();
+    if (open) {
+        navLinksEl.setAttribute('role', 'dialog');
+        navLinksEl.setAttribute('aria-modal', 'true');
+        navLinksEl.setAttribute('aria-label', t('a11y.nav'));
+        setDrawerBackgroundInert(true);
+        acquireScrollLock('nav');
+    } else {
+        navLinksEl.removeAttribute('role');
+        navLinksEl.removeAttribute('aria-modal');
+        navLinksEl.removeAttribute('aria-label');
+        setDrawerBackgroundInert(false);
+        releaseScrollLock('nav');
+    }
+    syncMenuLabel();
+    if (open) {
+        const firstLink = navLinksEl.querySelector('.nav-link');
+        if (firstLink) firstLink.focus();
+    } else if (restoreFocus && window.getComputedStyle(hamburger).display !== 'none') {
+        hamburger.focus();
+    }
 }
 
-hamburger.addEventListener('click', () => setMenu(hamburger.getAttribute('aria-expanded') !== 'true'));
-navBackdrop.addEventListener('click', () => setMenu(false));
-navLinksEl.addEventListener('click', e => { if (e.target.closest('.nav-link')) setMenu(false); });
+hamburger.addEventListener('click', () => {
+    const next = !isMenuOpen();
+    setMenu(next, { restoreFocus: !next });
+});
+navBackdrop.addEventListener('click', () => setMenu(false, { restoreFocus: true }));
+navLinksEl.addEventListener('click', e => {
+    const link = e.target.closest('.nav-link');
+    if (!link || !isMenuOpen()) return;
+    const hash = link.getAttribute('href');
+    if (hash && hash.startsWith('#')) {
+        e.preventDefault();
+        setMenu(false, { restoreFocus: false });
+        navigateToSection(hash, { updateHash: true });
+    } else {
+        setMenu(false, { restoreFocus: false });
+    }
+});
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
-        setMenu(false);
-        hamburger.focus();
+    if (!isMenuOpen() || isCmdkOpen()) return;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(false, { restoreFocus: true });
+        return;
+    }
+    if (e.key === 'Tab') {
+        trapTabInContainer(e, navLinksEl);
     }
 });
 // Leaving the mobile breakpoint must not strand the page in the open state
-window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+mobileNavQuery.addEventListener('change', e => {
+    if (!e.matches && isMenuOpen()) setMenu(false, { restoreFocus: false });
+});
+document.addEventListener('langchange', syncMenuLabel);
+syncMenuLabel();
 
 // ==================== NAV STATE ON SCROLL ====================
 // rAF-throttled: the old handler ran a querySelector + offsetTop read per link
@@ -934,6 +1143,12 @@ window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.
 const nav = document.getElementById('nav');
 const toTop = document.getElementById('toTop');
 let scrollTicking = false;
+
+function syncToTopLabel() {
+    toTop.setAttribute('aria-label', t('a11y.top'));
+}
+document.addEventListener('langchange', syncToTopLabel);
+syncToTopLabel();
 
 function onScrollFrame() {
     const y = window.scrollY;
@@ -2004,11 +2219,15 @@ function renderMarkdown(text) {
 // mouse; the palette just makes it one keystroke away.
 const cmdk = document.getElementById('cmdk');
 const cmdkInput = document.getElementById('cmdkInput');
+const cmdkClose = document.getElementById('cmdkClose');
 const cmdkList = document.getElementById('cmdkList');
 const cmdkTrigger = document.getElementById('cmdkTrigger');
+const supportsNativeDialog = typeof cmdk.showModal === 'function';
 let cmdkIndex = 0;
 let cmdkMatches = [];
 let cmdkReturnFocus = null;
+let cmdkPointerDownInside = false;
+let cmdkFallbackInertTargets = [];
 
 const CMDK_ICONS = {
     section: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>',
@@ -2020,9 +2239,17 @@ const CMDK_ICONS = {
     mail: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>'
 };
 
+function isCmdkOpen() {
+    return supportsNativeDialog ? cmdk.open : cmdk.hasAttribute('open');
+}
+
+function syncCmdkLabels() {
+    cmdkList.setAttribute('aria-label', t('cmd.results'));
+    cmdkClose.setAttribute('aria-label', t('cmd.closeBtn'));
+}
+
 function goTo(hash) {
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    navigateToSection(hash);
 }
 
 function askAssistant(question) {
@@ -2039,18 +2266,22 @@ function buildCommands() {
         ['nav.skills', '#skills'], ['nav.exp', '#experience'],
         ['nav.projects', '#projects'], ['nav.contact', '#contact']
     ].map(([key, hash]) => ({
-        group: t('cmd.gNav'), icon: 'section', label: t(key), run: () => goTo(hash)
+        group: t('cmd.gNav'), icon: 'section', label: t(key), movesFocus: true,
+        run: () => goTo(hash)
     }));
 
     const ask = ['chat.s1', 'chat.s2', 'chat.s3', 'chat.s4'].map(key => ({
-        group: t('cmd.gAsk'), icon: 'ask', label: t(key), run: () => askAssistant(t(key))
+        group: t('cmd.gAsk'), icon: 'ask', label: t(key), movesFocus: true,
+        run: () => askAssistant(t(key))
     }));
 
     const settings = [
         { group: t('cmd.gSet'), icon: 'theme', label: t('cmd.theme'), hint: 'theme',
-          run: () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark') },
+          run: () => withViewTransition(() => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark')) },
+        { group: t('cmd.gSet'), icon: 'theme', label: t('cmd.themeSystem'), hint: t('cmd.themeSystemHint'),
+          run: () => withViewTransition(() => applyTheme(null)) },
         { group: t('cmd.gSet'), icon: 'lang', label: t('cmd.lang'), hint: t('nav.langShort'),
-          run: () => applyLang(lang === 'en' ? 'es' : 'en') }
+          run: () => withViewTransition(() => applyLang(lang === 'en' ? 'es' : 'en')) }
     ];
 
     const links = [
@@ -2068,7 +2299,12 @@ function buildCommands() {
 }
 
 let COMMANDS = buildCommands();
-document.addEventListener('langchange', () => { COMMANDS = buildCommands(); if (!cmdk.hidden) renderCmdk(); });
+syncCmdkLabels();
+document.addEventListener('langchange', () => {
+    COMMANDS = buildCommands();
+    syncCmdkLabels();
+    if (isCmdkOpen()) renderCmdk();
+});
 
 function renderCmdk() {
     const q = cmdkInput.value.trim().toLowerCase();
@@ -2079,7 +2315,7 @@ function renderCmdk() {
     if (cmdkIndex >= cmdkMatches.length) cmdkIndex = 0;
 
     if (!cmdkMatches.length) {
-        cmdkList.innerHTML = `<li class="cmdk-empty">${t('cmd.empty')}</li>`;
+        cmdkList.innerHTML = `<li class="cmdk-empty" role="presentation">${t('cmd.empty')}</li>`;
         cmdkInput.removeAttribute('aria-activedescendant');
         return;
     }
@@ -2104,31 +2340,77 @@ function renderCmdk() {
 }
 
 function openCmdk() {
+    if (isCmdkOpen()) return;
+    // Close the mobile drawer first so only one modal owns focus and scroll lock;
+    // restoring focus to #hamburger ensures cmdkReturnFocus stays visible on mobile.
+    if (isMenuOpen()) {
+        setMenu(false, { restoreFocus: true });
+    }
     cmdkReturnFocus = document.activeElement;
-    cmdk.hidden = false;
     cmdkInput.value = '';
     cmdkIndex = 0;
     renderCmdk();
+    if (supportsNativeDialog) {
+        cmdk.showModal();
+    } else {
+        cmdk.classList.add('cmdk-fallback');
+        cmdk.setAttribute('open', '');
+        cmdkFallbackInertTargets = Array.from(document.body.children).filter(el => el !== cmdk && !el.inert);
+        cmdkFallbackInertTargets.forEach(el => { el.inert = true; });
+    }
+    acquireScrollLock('cmdk');
     cmdkInput.focus();
-    document.body.style.overflow = 'hidden';
 }
 
-function closeCmdk() {
-    if (cmdk.hidden) return;
-    cmdk.hidden = true;
-    document.body.style.overflow = '';
-    if (cmdkReturnFocus && cmdkReturnFocus.focus) cmdkReturnFocus.focus();
+function closeCmdk({ restoreFocus = true } = {}) {
+    if (!isCmdkOpen()) return;
+    if (supportsNativeDialog) {
+        cmdk.close();
+    } else {
+        cmdk.removeAttribute('open');
+        cmdk.classList.remove('cmdk-fallback');
+        cmdkFallbackInertTargets.forEach(el => { el.inert = false; });
+        cmdkFallbackInertTargets = [];
+    }
+    releaseScrollLock('cmdk');
+    const returnTarget = cmdkReturnFocus;
+    cmdkReturnFocus = null;
+    if (restoreFocus && returnTarget && typeof returnTarget.focus === 'function' && returnTarget.isConnected) {
+        if (window.getComputedStyle(returnTarget).display !== 'none') {
+            returnTarget.focus();
+        }
+    }
 }
 
 function runCmdk(i) {
     const cmd = cmdkMatches[i];
     if (!cmd) return;
-    closeCmdk();
+    closeCmdk({ restoreFocus: !cmd.movesFocus });
     cmd.run();
 }
 
 cmdkTrigger.addEventListener('click', openCmdk);
-document.getElementById('cmdkBackdrop').addEventListener('click', closeCmdk);
+cmdkClose.addEventListener('click', () => closeCmdk({ restoreFocus: true }));
+cmdk.addEventListener('pointerdown', e => {
+    cmdkPointerDownInside = e.target !== cmdk;
+});
+cmdk.addEventListener('click', e => {
+    const startedInside = cmdkPointerDownInside;
+    cmdkPointerDownInside = false;
+    if (e.target === cmdk && !startedInside) closeCmdk({ restoreFocus: true });
+});
+cmdk.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeCmdk({ restoreFocus: true });
+});
+cmdk.addEventListener('close', () => {
+    releaseScrollLock('cmdk');
+});
+cmdk.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+        trapTabInContainer(e, cmdk);
+    }
+});
 cmdkInput.addEventListener('input', () => { cmdkIndex = 0; renderCmdk(); });
 
 cmdkList.addEventListener('click', e => {
@@ -2139,29 +2421,29 @@ cmdkList.addEventListener('click', e => {
 cmdkInput.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') {
         e.preventDefault();
-        cmdkIndex = (cmdkIndex + 1) % Math.max(cmdkMatches.length, 1);
+        if (!cmdkMatches.length) return;
+        cmdkIndex = (cmdkIndex + 1) % cmdkMatches.length;
         renderCmdk();
     } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        cmdkIndex = (cmdkIndex - 1 + cmdkMatches.length) % Math.max(cmdkMatches.length, 1);
+        if (!cmdkMatches.length) return;
+        cmdkIndex = (cmdkIndex - 1 + cmdkMatches.length) % cmdkMatches.length;
         renderCmdk();
     } else if (e.key === 'Enter') {
         e.preventDefault();
         runCmdk(cmdkIndex);
-    } else if (e.key === 'Tab') {
-        e.preventDefault();   // the palette is the only focusable surface while open
     }
 });
 
 document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        cmdk.hidden ? openCmdk() : closeCmdk();
+        isCmdkOpen() ? closeCmdk({ restoreFocus: true }) : openCmdk();
         return;
     }
-    if (e.key === 'Escape' && !cmdk.hidden) {
+    if (e.key === 'Escape' && isCmdkOpen()) {
         e.preventDefault();
-        closeCmdk();
+        closeCmdk({ restoreFocus: true });
     }
 });
 

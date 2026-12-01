@@ -39,6 +39,8 @@
     --line: rgba(238, 237, 232, 0.16);
     --line-strong: rgba(238, 237, 232, 0.34);
     --line-control: rgba(238, 237, 232, 0.55);
+    /* Meaningful diagram wires/arrowheads (>= 3:1 against --bg-inset in both themes) */
+    --diagram-stroke: var(--line-control);
     --tick: rgba(238, 237, 232, 0.54);
 
     /* Single brand vermilion accent: rgb(240, 106, 60) in dark */
@@ -463,22 +465,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cmdk {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 12vh 20px 20px;
+    background: transparent;
+    color: inherit;
     z-index: 3000;
+    overflow: visible;
+}
+
+.cmdk:not([open]) { display: none; }
+
+.cmdk[open] {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 12vh 20px 20px;
 }
 
-.cmdk[hidden] { display: none; }
-
-.cmdk-backdrop {
-    position: absolute;
-    inset: 0;
+.cmdk::backdrop {
     background: rgba(0,0,0,0.5);
-
-    animation: fadeIn 0.18s var(--ease);
+    animation: fadeIn 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
 }
+
+.cmdk.cmdk-fallback[open] { background: rgba(0,0,0,0.5); }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -525,13 +538,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #cmdkInput::placeholder { color: var(--text-muted); }
 
 .cmdk-esc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 10px;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    padding: 4px 8px;
     border-radius: 2px;
-    background: var(--inset-strong);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
+    background: var(--bg-sheet);
+    border: 1px solid var(--line-control);
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+    transition: border-color 0.15s var(--ease), color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.cmdk-esc:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--bg-hover);
 }
 
 .cmdk-list {
@@ -819,7 +844,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     .reveal, .js .reveal { opacity: 1 !important; transform: none !important; }
 
-    .cmdk-panel, .cmdk-backdrop { animation: none !important; }
+    .cmdk-panel, .cmdk::backdrop { animation: none !important; }
 
 .btn:hover, .send-btn:hover { transform: none !important; }
 
@@ -1358,7 +1383,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .svg-wire {
     fill: none;
-    stroke: var(--line-strong);
+    stroke: var(--diagram-stroke);
     stroke-width: 1;
     stroke-linecap: square;
     stroke-linejoin: miter;
@@ -1376,7 +1401,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     stroke-width: 1;
     stroke-dasharray: 4 4;
 }
-.svg-arrow { fill: var(--line-strong); }
+.svg-arrow { fill: var(--diagram-stroke); }
 .svg-arrow-accent { fill: var(--accent); }
 .svg-idx {
     font-family: var(--font-mono);
@@ -2278,6 +2303,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .typing-indicator { display:flex; align-items:center; gap:4px; }
 .typing-dot { width:4px; height:4px; background:var(--ink-muted); }
 .cmdk-foot, .cmdk-hint { font-family:var(--font-mono); }
-.cmdk-search:focus-within { outline:2px solid var(--accent); outline-offset:-2px; }
+.cmdk-search:has(#cmdkInput:focus) { outline:2px solid var(--accent); outline-offset:-2px; }
 @media(max-width:760px){ .message { grid-template-columns:1fr; } }
 @media(max-width:520px){ .chat-input-row { flex-direction:column; } .send-btn { width:100%; } }
