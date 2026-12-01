@@ -1,11 +1,8 @@
 # Constantino Ferrucci
 
-Senior Generative AI Engineer, contractor at Apple via Tata Consultancy Services
-since May 2026. Based in Montevideo, Uruguay. Open to international roles.
-
-Site: https://constantinoferrucci.com.ar/
-GitHub: https://github.com/TinoFerrucci
-LinkedIn: https://www.linkedin.com/in/constantinoferrucci
+> Senior Generative AI Engineer, contractor at Apple via Tata Consultancy
+> Services since May 2026. Based in Montevideo, Uruguay. Open to international
+> roles.
 
 ## Experience
 
@@ -52,25 +49,31 @@ LinkedIn: https://www.linkedin.com/in/constantinoferrucci
 
 ## Flagship projects
 
-- SynergyX-AI - matches a free-text project brief to people with relevant skills
-  using embeddings, and explains why each person was selected. Python, FastAPI,
-  React, TypeScript, Vite, SQLite. https://github.com/TinoFerrucci/SynergyX-AI
-- Datagentra - five-step agent that generates SQL from a plain-English question,
-  executes it through a read-only guard that blocks INSERT, UPDATE, DELETE and
-  DROP, then summarizes the result and suggests a chart. Runs on OpenAI or local
-  Ollama with Docker Compose. https://github.com/TinoFerrucci/Datagentra
-- fastapi-fastmcp-autogen - serves the same handler as a REST endpoint and an MCP
-  tool in both directions, building Pydantic models dynamically and generating
-  Swagger docs. Python, FastAPI, FastMCP, Pydantic, Uvicorn.
-  https://github.com/TinoFerrucci/fastapi-fastmcp-autogen
-- Dog breed recognition pipeline - three stages (similarity search over pgvector
-  embeddings, supervised classification, object detection) behind async FastAPI
-  202 jobs, scored with NDCG@10, precision, recall and F1. Written for the
-  Computer Vision course at UNR. PyTorch, FastAPI, pgvector, Gradio, Docker.
-  https://github.com/TinoFerrucci/tuia-dog-recognition-app
+- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): matches a
+  free-text project brief to people with relevant skills using embeddings, and
+  explains why each person was selected. Python, FastAPI, React, TypeScript,
+  Vite, SQLite.
+- [Datagentra](https://github.com/TinoFerrucci/Datagentra): five-step agent
+  that generates SQL from a plain-English question, executes it through a
+  read-only guard that blocks INSERT, UPDATE, DELETE and DROP, then summarizes
+  the result and suggests a chart. Runs on OpenAI or local Ollama with Docker
+  Compose.
+- [fastapi-fastmcp-autogen](https://github.com/TinoFerrucci/fastapi-fastmcp-autogen):
+  serves the same handler as a REST endpoint and an MCP tool in both directions,
+  building Pydantic models dynamically and generating Swagger docs. Python,
+  FastAPI, FastMCP, Pydantic, Uvicorn.
+- [Dog breed recognition pipeline](https://github.com/TinoFerrucci/tuia-dog-recognition-app):
+  three stages (similarity search over pgvector embeddings, supervised
+  classification, object detection) behind async FastAPI 202 jobs, scored with
+  NDCG@10, precision, recall and F1. Written for the Computer Vision course at
+  UNR. PyTorch, FastAPI, pgvector, Gradio, Docker.
 
 ## Contact
 
-LinkedIn: https://www.linkedin.com/in/constantinoferrucci
-GitHub: https://github.com/TinoFerrucci
-The site also hosts an AI assistant that answers questions about this background.
+- [Site](https://constantinoferrucci.com.ar/)
+- [CV (PDF)](https://constantinoferrucci.com.ar/assets/cv/Constantino_Ferrucci_CV.pdf)
+- [LinkedIn](https://www.linkedin.com/in/constantinoferrucci)
+- [GitHub](https://github.com/TinoFerrucci)
+
+The site also hosts an AI assistant that answers questions about this
+background.
