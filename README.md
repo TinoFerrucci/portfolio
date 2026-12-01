@@ -42,7 +42,7 @@ and MCP, an AutoGen review loop, and an OpenTelemetry feedback loop).
 Sections run in this order: hero (portrait, role, sentence, facts, CTAs,
 FIG 01) → About + What I do (three pillars, each with Evidence links) →
 Projects → Experience and education → Stack → Ask my assistant → Contact.
-Projects are four schematics — SynergyX-AI, Datagentra,
+Projects are four schematics — Datagentra (flagship), SynergyX-AI,
 fastapi-fastmcp-autogen and the dog breed recognition pipeline — followed by
 an archive strip of other repositories.
 

@@ -49,15 +49,15 @@
 
 ## Flagship projects
 
-- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): matches a
-  free-text project brief to people with relevant skills using embeddings, and
-  explains why each person was selected. Python, FastAPI, React, TypeScript,
-  Vite, SQLite.
 - [Datagentra](https://github.com/TinoFerrucci/Datagentra): five-step agent
   that generates SQL from a plain-English question, executes it through a
   read-only guard that blocks INSERT, UPDATE, DELETE and DROP, then summarizes
   the result and suggests a chart. Runs on OpenAI or local Ollama with Docker
   Compose.
+- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): matches a
+  free-text project brief to people with relevant skills using embeddings, and
+  explains why each person was selected. Python, FastAPI, React, TypeScript,
+  Vite, SQLite.
 - [fastapi-fastmcp-autogen](https://github.com/TinoFerrucci/fastapi-fastmcp-autogen):
   serves the same handler as a REST endpoint and an MCP tool in both directions,
   building Pydantic models dynamically and generating Swagger docs. Python,

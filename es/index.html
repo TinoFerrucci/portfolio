@@ -515,11 +515,62 @@
         </header>
 
         <div class="projects-matrix grid-safe">
-            <!-- Project 1: SynergyX-AI -->
-            <article class="project-plate" id="project-synergyx">
+            <!-- Project 1: Datagentra -->
+            <article class="project-plate" id="project-datagentra">
                 <div class="plate-head">
                     <div class="plate-head-left">
                         <span class="fig-label" data-i18n="project.fig_02">FIG 02</span>
+                        <h3 class="plate-title" data-i18n="project.datagentra">Datagentra</h3>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/Datagentra" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver Datagentra en GitHub" data-i18n-attr="aria-label:project.view_datagentra_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
+                        <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 02: Arquitectura de Datagentra</title>
+                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">Un agente de cinco pasos genera SQL. Antes de consultar SQLite, un control de solo lectura bloquea INSERT, UPDATE, DELETE y DROP. Funciona con OpenAI u Ollama y Docker Compose.</desc>
+                        <rect class="svg-box" x="8" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">Agente de 5 pasos</text>
+                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">SQL &middot; reintento &middot; gráfico</text>
+
+                        <path class="svg-wire" d="M158 48 L186 48"/>
+                        <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
+
+                        <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
+                        <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Solo lectura</text>
+                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">bloquea DML / DROP</text>
+
+                        <path class="svg-wire-accent" d="M352 48 L380 48"/>
+                        <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
+
+                        <rect class="svg-box" x="382" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQLite</text>
+                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQL, gráfico, resumen</text>
+
+                        <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
+                        <rect class="svg-box" x="104" y="108" width="332" height="34"/>
+                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI u Ollama &middot; Docker Compose</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">Agente de cinco pasos <span class="flow-arrow">&rarr;</span> Control de solo lectura <span class="flow-arrow">&rarr;</span> SQLite <span class="flow-arrow">&rarr;</span> SQL, gráfico y resumen (OpenAI u Ollama)</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p3lead">Datagentra recibe una pregunta en inglés, genera SQL, explica el resultado y sugiere un gráfico.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p3a">El agente genera SQL, ejecuta la consulta con reintentos, resume el resultado, sugiere un gráfico y serializa la respuesta.</li>
+                        <li data-i18n="pr.p3b">El motor de solo lectura bloquea INSERT, UPDATE, DELETE y DROP.</li>
+                        <li data-i18n="pr.p3c">Funciona con OpenAI o con Ollama en local. Docker Compose coordina los tres servicios.</li>
+                    </ul>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">Agente de cinco pasos &middot; SQL de solo lectura &middot; OpenAI u Ollama</span>
+                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite</span>
+                </div>
+            </article>
+
+            <!-- Project 2: SynergyX-AI -->
+            <article class="project-plate" id="project-synergyx">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_03">FIG 03</span>
                         <h3 class="plate-title" data-i18n="project.synergyx_ai">SynergyX-AI</h3>
                         <span class="plate-flag" data-i18n="pr.new">Lo último</span>
                     </div>
@@ -527,7 +578,7 @@
                 </div>
                 <div class="plate-schematic">
                     <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig02Title fig02Desc">
-                        <title id="fig02Title" data-i18n="project.fig_02_synergyx_ai_architecture">FIG 02: Arquitectura de SynergyX-AI</title>
+                        <title id="fig02Title" data-i18n="project.fig_02_synergyx_ai_architecture">FIG 03: Arquitectura de SynergyX-AI</title>
                         <desc id="fig02Desc" data-i18n="project.brief_and_cv_parsing_feed_semantic_embeddings">La descripción del proyecto y los perfiles extraídos de los currículos se comparan mediante vectores. FastAPI organiza los proyectos, los candidatos y los equipos; el sistema explica sus recomendaciones y guarda los datos en SQLite.</desc>
                         <rect class="svg-box" x="8" y="10" width="136" height="54"/>
                         <text class="svg-label" x="76" y="33" text-anchor="middle" data-i18n="project.brief">Proyecto</text>
@@ -572,57 +623,6 @@
                 <div class="plate-foot">
                     <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Búsqueda vectorial &middot; Asignaciones explicadas &middot; FastAPI + React</span>
                     <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite</span>
-                </div>
-            </article>
-
-            <!-- Project 2: Datagentra -->
-            <article class="project-plate" id="project-datagentra">
-                <div class="plate-head">
-                    <div class="plate-head-left">
-                        <span class="fig-label" data-i18n="project.fig_03">FIG 03</span>
-                        <h3 class="plate-title" data-i18n="project.datagentra">Datagentra</h3>
-                    </div>
-                    <a href="https://github.com/TinoFerrucci/Datagentra" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver Datagentra en GitHub" data-i18n-attr="aria-label:project.view_datagentra_on_github" data-i18n="project.github">GitHub &#8599;</a>
-                </div>
-                <div class="plate-schematic">
-                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
-                        <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 03: Arquitectura de Datagentra</title>
-                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">Un agente de cinco pasos genera SQL. Antes de consultar SQLite, un control de solo lectura bloquea INSERT, UPDATE, DELETE y DROP. Funciona con OpenAI u Ollama y Docker Compose.</desc>
-                        <rect class="svg-box" x="8" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">Agente de 5 pasos</text>
-                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">SQL &middot; reintento &middot; gráfico</text>
-
-                        <path class="svg-wire" d="M158 48 L186 48"/>
-                        <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
-
-                        <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
-                        <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Solo lectura</text>
-                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">bloquea DML / DROP</text>
-
-                        <path class="svg-wire-accent" d="M352 48 L380 48"/>
-                        <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
-
-                        <rect class="svg-box" x="382" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQLite</text>
-                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQL, gráfico, resumen</text>
-
-                        <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
-                        <rect class="svg-box" x="104" y="108" width="332" height="34"/>
-                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI u Ollama &middot; Docker Compose</text>
-                    </svg>
-                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">Agente de cinco pasos <span class="flow-arrow">&rarr;</span> Control de solo lectura <span class="flow-arrow">&rarr;</span> SQLite <span class="flow-arrow">&rarr;</span> SQL, gráfico y resumen (OpenAI u Ollama)</p>
-                </div>
-                <div class="plate-body">
-                    <p class="plate-lead" data-i18n="pr.p3lead">Datagentra recibe una pregunta en inglés, genera SQL, explica el resultado y sugiere un gráfico.</p>
-                    <ul class="plate-points">
-                        <li data-i18n="pr.p3a">El agente genera SQL, ejecuta la consulta con reintentos, resume el resultado, sugiere un gráfico y serializa la respuesta.</li>
-                        <li data-i18n="pr.p3b">El motor de solo lectura bloquea INSERT, UPDATE, DELETE y DROP.</li>
-                        <li data-i18n="pr.p3c">Funciona con OpenAI o con Ollama en local. Docker Compose coordina los tres servicios.</li>
-                    </ul>
-                </div>
-                <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">Agente de cinco pasos &middot; SQL de solo lectura &middot; OpenAI u Ollama</span>
-                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite</span>
                 </div>
             </article>
 
