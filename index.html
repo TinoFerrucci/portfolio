@@ -111,7 +111,11 @@
                         <div>
                             <div class="hero-identity">
                                 <div class="hero-portrait">
-                                    <img src="assets/img/profile.jpg" alt="Portrait of Constantino Ferrucci" data-i18n-attr="alt:hero.portrait" width="640" height="800" decoding="async">
+                                    <picture>
+                                        <source type="image/avif" srcset="assets/img/profile-96.avif 96w, assets/img/profile-144.avif 144w, assets/img/profile-216.avif 216w" sizes="72px">
+                                        <source type="image/webp" srcset="assets/img/profile-96.webp 96w, assets/img/profile-144.webp 144w, assets/img/profile-216.webp 216w" sizes="72px">
+                                        <img src="assets/img/profile-216.jpg" alt="Portrait of Constantino Ferrucci" data-i18n-attr="alt:hero.portrait" width="216" height="288" decoding="async">
+                                    </picture>
                                 </div>
                                 <div class="hero-heading-group">
                                     <h1 class="hero-name" data-i18n-html="hero.name">Constantino<br>Ferrucci</h1>

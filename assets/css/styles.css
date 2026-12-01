@@ -1190,6 +1190,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     overflow: hidden;
 }
 
+.hero-portrait picture { display: contents; }
+
 .hero-portrait img {
     width: 100%;
     height: 100%;
