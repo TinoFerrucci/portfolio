@@ -13,6 +13,7 @@ Live: <https://constantinoferrucci.com.ar/>
 ├── index.html                 English page markup (must stay at the repo root)
 ├── es/index.html              Spanish page, generated: do not edit by hand
 ├── scripts/build-es.mjs       Generates es/index.html and sitemap.xml
+├── projects/datagentra/       Case study (static, EN); es/projects/datagentra/ is its ES twin
 ├── CNAME                      Custom domain for GitHub Pages
 ├── 404.html                   Standalone not-found page (inline styles only)
 ├── sitemap.xml / robots.txt   SEO: EN + ES URLs with hreflang, sitemap pointer
