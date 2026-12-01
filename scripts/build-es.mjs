@@ -508,25 +508,37 @@ function localizeJsonLd(html, esTitle) {
 // ---------------------------------------------------------------------------
 
 function buildSitemap() {
-  const alternates = [
-    `    <xhtml:link rel="alternate" hreflang="en" href="${EN_URL}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="es" href="${ES_URL}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${EN_URL}"/>`,
-  ].join('\n');
+  const pairs = [
+    { en: EN_URL, es: ES_URL },
+    {
+      en: `${EN_URL}projects/datagentra/`,
+      es: `${ES_URL}projects/datagentra/`,
+    },
+  ];
+  const entries = pairs.flatMap(({ en, es: esUrl }) => {
+    const alternates = [
+      `    <xhtml:link rel="alternate" hreflang="en" href="${en}"/>`,
+      `    <xhtml:link rel="alternate" hreflang="es" href="${esUrl}"/>`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${en}"/>`,
+    ].join('\n');
+    return [
+      '  <url>',
+      `    <loc>${en}</loc>`,
+      '    <changefreq>monthly</changefreq>',
+      alternates,
+      '  </url>',
+      '  <url>',
+      `    <loc>${esUrl}</loc>`,
+      '    <changefreq>monthly</changefreq>',
+      alternates,
+      '  </url>',
+    ];
+  });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    '  <url>',
-    `    <loc>${EN_URL}</loc>`,
-    '    <changefreq>monthly</changefreq>',
-    alternates,
-    '  </url>',
-    '  <url>',
-    `    <loc>${ES_URL}</loc>`,
-    '    <changefreq>monthly</changefreq>',
-    alternates,
-    '  </url>',
+    ...entries,
     '</urlset>',
     '',
   ].join('\n');
