@@ -26,7 +26,7 @@ const I18N = {
         "project.fig_02": "FIG 02",
         "project.synergyx_ai": "SynergyX-AI",
         "project.github": "GitHub &#8599;",
-        "project.fig_02_synergyx_ai_architecture": "FIG 02: SynergyX-AI architecture",
+        "project.fig_02_synergyx_ai_architecture": "FIG 03: SynergyX-AI architecture",
         "project.brief_and_cv_parsing_feed_semantic_embeddings": "Brief and CV parsing feed semantic embeddings matching, routed via FastAPI projects, talent and teams routers to explainable teams and SQLite.",
         "project.brief": "Brief",
         "project.plain_text": "plain text",
@@ -38,21 +38,21 @@ const I18N = {
         "project.projects_talent_teams": "projects / talent / teams",
         "project.explainable_teams": "explainable teams",
         "project.react_ts_sqlite": "React &middot; TS &middot; SQLite",
-        "project.embeddings_matching_explainable_teams_fastapi_react": "Embeddings matching &middot; Explainable teams &middot; FastAPI + React",
-        "project.python_fastapi_react_typescript_vite_embeddings_sqlite": "Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite",
+        "project.embeddings_matching_explainable_teams_fastapi_react": "Structured outputs &middot; Explainable teams &middot; FastAPI + React",
+        "project.python_fastapi_react_typescript_vite_embeddings_sqlite": "Python &middot; FastAPI &middot; SQLModel &middot; OpenAI &middot; React &middot; TypeScript &middot; Vite &middot; Tailwind &middot; SQLite",
         "project.fig_03": "FIG 03",
         "project.datagentra": "Datagentra",
-        "project.fig_03_datagentra_architecture": "FIG 03: Datagentra architecture",
-        "project.5_step_agent_generates_sql_passes_through": "5-step agent generates SQL, passes through a read-only SQL guard blocking INSERT, UPDATE, DELETE and DROP before querying SQLite, running on OpenAI or Ollama with Docker Compose.",
-        "project.5_step_agent": "5-step agent",
-        "project.sql_retry_chart": "SQL &middot; retry &middot; chart",
+        "project.fig_03_datagentra_architecture": "FIG 02: Datagentra architecture",
+        "project.5_step_agent_generates_sql_passes_through": "A six-step pipeline plans the query and generates SQL, which passes an application-layer read-only guard before it runs on SQLite, PostgreSQL, MySQL or uploaded CSV and Excel data, on OpenAI or Ollama with Docker Compose.",
+        "project.5_step_agent": "6-step pipeline",
+        "project.sql_retry_chart": "plan &middot; SQL &middot; retry",
         "project.read_only_guard": "Read-only guard",
-        "project.blocks_dml_drop": "blocks DML / DROP",
-        "project.sqlite": "SQLite",
-        "project.sql_chart_summary": "SQL, chart, summary",
+        "project.blocks_dml_drop": "blocks writes / DDL",
+        "project.sqlite": "SQL or files",
+        "project.sql_chart_summary": "SQLite, Postgres, CSV",
         "project.openai_or_ollama_docker_compose": "OpenAI or Ollama &middot; Docker Compose",
-        "project.5_step_agent_read_only_sql_guard": "5-step agent &middot; Read-only SQL guard &middot; OpenAI or Ollama",
-        "project.python_langchain_react_docker_ollama_typescript_sqlite": "Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite",
+        "project.5_step_agent_read_only_sql_guard": "6-step pipeline &middot; Read-only SQL guard &middot; OpenAI or Ollama",
+        "project.python_langchain_react_docker_ollama_typescript_sqlite": "Python &middot; LangChain &middot; FastAPI &middot; React &middot; TypeScript &middot; Docker &middot; Ollama &middot; SQLite",
         "project.fig_04": "FIG 04",
         "project.fastapi_fastmcp_autogen": "fastapi-fastmcp-autogen",
         "project.fig_04_fastapi_fastmcp_autogen_architecture": "FIG 04: fastapi-fastmcp-autogen architecture",
@@ -88,7 +88,7 @@ const I18N = {
         "project.sqlalchemy_fastapi": "SQLAlchemy + FastAPI",
         "project.all_repositories_on_github": "All repositories on GitHub",
         "project.brief_cv_parsing_embeddings_fastapi_api_projects": "Brief + CV parsing <span class=\"flow-arrow\">&rarr;</span> Embeddings <span class=\"flow-arrow\">&rarr;</span> FastAPI API (projects / talent / teams) <span class=\"flow-arrow\">&rarr;</span> React + SQLite",
-        "project.5_step_agent_read_only_sql_guard_": "5-step agent <span class=\"flow-arrow\">&rarr;</span> Read-only SQL guard <span class=\"flow-arrow\">&rarr;</span> SQLite <span class=\"flow-arrow\">&rarr;</span> SQL, chart, summary (OpenAI or Ollama)",
+        "project.5_step_agent_read_only_sql_guard_": "6-step pipeline <span class=\"flow-arrow\">&rarr;</span> Read-only SQL guard <span class=\"flow-arrow\">&rarr;</span> SQLite, PostgreSQL, MySQL or CSV <span class=\"flow-arrow\">&rarr;</span> summary and chart (OpenAI or Ollama)",
         "project.mcp_tools_fastmcp_dynamic_pydantic_models_rest": "MCP tools (FastMCP) <span class=\"flow-arrow\">&harr;</span> Dynamic Pydantic models <span class=\"flow-arrow\">&harr;</span> REST API (POST + Swagger)",
         "project.fastapi_202_1_search_pgvector_2_classify": "FastAPI 202 <span class=\"flow-arrow\">&rarr;</span> 1. Search (pgvector) <span class=\"flow-arrow\">&rarr;</span> 2. Classify <span class=\"flow-arrow\">&rarr;</span> 3. Detect <span class=\"flow-arrow\">&rarr;</span> Eval (NDCG@10, P/R/F1)",
         "ledger.apple_via_tata_consultancy_services_contractor_based": "Apple, via Tata Consultancy Services (contractor) &middot; Based in Montevideo, Uruguay",
@@ -261,11 +261,20 @@ const I18N = {
 
         'nav.home': 'Home', 'nav.chat': 'Assistant', 'nav.about': 'About', 'nav.skills': 'Stack',
         'nav.exp': 'Experience', 'nav.projects': 'Projects', 'nav.contact': 'Contact',
-        'nav.lang': 'Cambiar a español', 'nav.langShort': 'ES',
+        'meta.title': 'Constantino Ferrucci | Senior GenAI Engineer',
+        'meta.description': 'Constantino Ferrucci, Senior Generative AI Engineer in Montevideo, Uruguay. RAG and agent systems with LangGraph and MCP, AI backends, and Computer Vision teaching at UNR. Projects, experience and an assistant you can ask.',
+        'meta.og_description': 'Senior Generative AI Engineer in Montevideo. RAG and agent systems with LangGraph and MCP, the backends behind them, and Computer Vision teaching at UNR.',
+        'meta.twitter_description': 'Senior Generative AI Engineer. RAG and agent systems with LangGraph and MCP, AI backends, Computer Vision at UNR.',
+        'meta.og_image_alt': 'Constantino Ferrucci — Senior Generative AI Engineer, Montevideo, Uruguay',
+        'nav.lang': 'ES — Cambiar a español', 'nav.langShort': 'ES',
+        'nav.langHref': '/es/', 'nav.langCode': 'es',
+        'pr.p3case': 'Read the case study <span aria-hidden="true">&rarr;</span>', 'pr.p3caseHref': '/projects/datagentra/',
+        'chat.notice': 'Messages and chat history are sent through OpenRouter to the selected AI provider. Do not include confidential information. Clearing the chat removes it from this page only.',
+        'chat.noscript': 'JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.',
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
         'hero.tag': 'Open to international opportunities',
-        'hero.sub': "I build RAG and agent systems, and I teach Computer Vision.",
+        'hero.sub': "I build AI assistants that connect language models to documents and APIs. I also teach computer vision at UNR.",
         'hero.ctaChat': "Ask my assistant",
         'hero.ctaCv': "Download CV",
         'hero.title': "Senior GenAI Engineer.",
@@ -288,12 +297,16 @@ const I18N = {
         'flow.n5': 'Answer', 'flow.d5': 'Cited, traceable, and scored by the eval suite',
         'flow.loop': 'Evaluation, observability and feedback loops run back into retrieval &mdash; that is the part that keeps quality from drifting.',
         'cmd.title': 'Command palette', 'cmd.open': 'Open command palette',
+        'cmd.inputLabel': 'Search commands', 'cmd.results': 'Results',
+        'cmd.closeAction': 'Close', 'cmd.closeBtn': 'Close command palette',
         'cmd.placeholder': 'Jump to a section, ask a question, change the theme…',
         'cmd.nav': 'navigate', 'cmd.run': 'run', 'cmd.close': 'close',
         'cmd.empty': 'Nothing matches that.',
         'cmd.gNav': 'Go to', 'cmd.gAsk': 'Ask the assistant',
         'cmd.gSet': 'Settings', 'cmd.gLinks': 'Elsewhere',
-        'cmd.theme': 'Toggle light / dark theme', 'cmd.lang': 'Switch to Spanish',
+        'cmd.theme': 'Toggle light / dark theme',
+        'cmd.themeSystem': 'Use system theme', 'cmd.themeSystemHint': 'system',
+        'cmd.lang': 'Switch to Spanish',
         'cmd.cv': 'Download CV', 'cmd.github': 'Open GitHub', 'cmd.linkedin': 'Open LinkedIn',
         'cmd.email': 'Send an email',
         'exp.label': 'what i do',
@@ -326,6 +339,19 @@ const I18N = {
         'chat.failed': 'Could not load the models. Please reload the page.',
         'chat.err': 'I could not answer: %m. Try again, or pick another model.',
         'chat.empty': '(empty response)',
+        'chat.retry': 'Retry',
+        'chat.noModels': 'No models are available right now.',
+        'chat.loadErr': 'Could not load models: %m',
+        'chat.timeout': 'The request timed out.',
+        'chat.streamTimeout': 'The response stalled before finishing.',
+        'chat.interrupted': 'Response interrupted before completion.',
+        'chat.invalidReply': 'The server returned an unexpected response.',
+        'chat.httpError': 'The server responded with HTTP %s.',
+        'chat.apiError': 'The assistant service returned an error.',
+        'chat.responding': 'Assistant is responding…',
+        'chat.replyReady': 'Assistant replied',
+        'chat.cleared': 'Conversation cleared.',
+        'chat.jumpLatest': 'Jump to latest',
 
         'about.label': "About",
         'about.title': "About me",
@@ -373,20 +399,20 @@ const I18N = {
         'pr.label': 'projects', 'pr.title': "Selected projects",
         'pr.desc': 'A selection of what I build when nobody assigns it to me.',
         'pr.new': 'Latest',
-        'pr.p1lead': "SynergyX-AI matches a project brief in plain language to people with relevant skills. It recommends roles and identifies missing skills.",
-        'pr.p1a': "Embeddings match free-text project briefs to candidate profiles in a talent pool",
-        'pr.p1b': "CV parsing service that turns unstructured r&eacute;sum&eacute;s into structured, comparable skill profiles",
-        'pr.p1c': "Each recommendation explains why the person was selected",
-        'pr.p1d': "FastAPI backend split into projects, talent, and teams routers, paired with a React, TypeScript, and Vite front end",
-        'pr.p1e': "Built for universities, hackathons, and innovation programmes that staff teams by hand",
+        'pr.p1lead': "SynergyX-AI turns a pool of CVs and a project brief into three explainable team options (Lean, Balanced and Premium), with role assignments and skill gaps.",
+        'pr.p1a': "OpenAI structured outputs extract roles, technologies, knowledge areas and seniority from PDF or TXT CVs into SQLite",
+        'pr.p1b': "Embeddings (text-embedding-3-small) pre-rank candidates once the pool passes 15 people, before the model composes the teams",
+        'pr.p1c': "Each team explains its synergy, the role of every member and the skill gaps it leaves",
+        'pr.p1d': "FastAPI and SQLModel backend with projects, talent and teams routers; React 19, Vite, TypeScript and Tailwind CSS 4 front end",
+        'pr.p1e': "Built for universities, hackathons and innovation programmes; 19 backend and 8 frontend tests run in GitHub Actions CI",
         'pr.p2lead': "The same handler can serve a REST endpoint and an MCP tool without duplicating route logic in either direction.",
         'pr.p2a': "MCP to FastAPI: inspects registered tools, builds Pydantic models dynamically, and registers matching POST endpoints",
         'pr.p2b': "FastAPI to MCP: walks defined routes, extracts their Pydantic models, and exposes them as MCP tools",
         'pr.p2c': "FastAPI generates the Swagger documentation automatically",
         'pr.p3lead': "Datagentra takes a question in plain English, generates SQL, explains the result, and suggests a chart.",
-        'pr.p3a': "Five-step agent: generate SQL, execute with retries, summarize, suggest a chart, and serialize",
-        'pr.p3b': "Read-only engine that blocks INSERT, UPDATE, DELETE, and DROP outright",
-        'pr.p3c': "Runs on OpenAI or locally via Ollama with three services orchestrated in Docker Compose",
+        'pr.p3a': "Six-step pipeline: plan the query, generate SQL, execute with retries, summarize, suggest a chart, and respond",
+        'pr.p3b': "Application-layer read-only guard that blocks write and schema statements (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more) before they reach the database",
+        'pr.p3c': "Queries SQLite, PostgreSQL, MySQL or uploaded CSV and Excel files, on OpenAI or locally via Ollama; 87 backend and 15 frontend tests run in GitHub Actions CI",
         'pr.p4title': 'Dog breed recognition pipeline',
         'pr.p4lead': "I wrote this computer-vision pipeline for the course I teach at UNR.",
         'pr.p4a': "Three stages: similarity search over embeddings, supervised classification, and object detection",
@@ -395,7 +421,7 @@ const I18N = {
         'pr.more': 'More on GitHub',
 
         'ct.label': 'contact', 'ct.title': "Get in touch",
-        'ct.desc': "I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering.",
+        'ct.desc': "I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering: full-time or contract, remote, hybrid or on-site, and open to relocation.",
         'ct.email': 'Email me',
         'ft.made': 'Built by', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Skip to content', 'a11y.nav': 'Main navigation',
@@ -413,7 +439,7 @@ const I18N = {
         "project.fig_02": "FIG 02",
         "project.synergyx_ai": "SynergyX-AI",
         "project.github": "GitHub &#8599;",
-        "project.fig_02_synergyx_ai_architecture": "FIG 02: Arquitectura de SynergyX-AI",
+        "project.fig_02_synergyx_ai_architecture": "FIG 03: Arquitectura de SynergyX-AI",
         "project.brief_and_cv_parsing_feed_semantic_embeddings": "La descripción del proyecto y los perfiles extraídos de los currículos se comparan mediante vectores. FastAPI organiza los proyectos, los candidatos y los equipos; el sistema explica sus recomendaciones y guarda los datos en SQLite.",
         "project.brief": "Proyecto",
         "project.plain_text": "texto libre",
@@ -425,21 +451,21 @@ const I18N = {
         "project.projects_talent_teams": "proyectos / perfiles / equipos",
         "project.explainable_teams": "selección explicada",
         "project.react_ts_sqlite": "React &middot; TS &middot; SQLite",
-        "project.embeddings_matching_explainable_teams_fastapi_react": "Búsqueda vectorial &middot; Asignaciones explicadas &middot; FastAPI + React",
-        "project.python_fastapi_react_typescript_vite_embeddings_sqlite": "Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite",
+        "project.embeddings_matching_explainable_teams_fastapi_react": "Salidas estructuradas &middot; Equipos explicados &middot; FastAPI + React",
+        "project.python_fastapi_react_typescript_vite_embeddings_sqlite": "Python &middot; FastAPI &middot; SQLModel &middot; OpenAI &middot; React &middot; TypeScript &middot; Vite &middot; Tailwind &middot; SQLite",
         "project.fig_03": "FIG 03",
         "project.datagentra": "Datagentra",
-        "project.fig_03_datagentra_architecture": "FIG 03: Arquitectura de Datagentra",
-        "project.5_step_agent_generates_sql_passes_through": "Un agente de cinco pasos genera SQL. Antes de consultar SQLite, un control de solo lectura bloquea INSERT, UPDATE, DELETE y DROP. Funciona con OpenAI u Ollama y Docker Compose.",
-        "project.5_step_agent": "Agente de 5 pasos",
-        "project.sql_retry_chart": "SQL &middot; reintento &middot; gráfico",
+        "project.fig_03_datagentra_architecture": "FIG 02: Arquitectura de Datagentra",
+        "project.5_step_agent_generates_sql_passes_through": "Un pipeline de seis pasos planifica la consulta y genera SQL. Un control de solo lectura en la aplicación la revisa antes de ejecutarla sobre SQLite, PostgreSQL, MySQL o archivos CSV y Excel. Funciona con OpenAI u Ollama y Docker Compose.",
+        "project.5_step_agent": "Flujo de 6 pasos",
+        "project.sql_retry_chart": "plan &middot; SQL &middot; reintento",
         "project.read_only_guard": "Solo lectura",
-        "project.blocks_dml_drop": "bloquea DML / DROP",
-        "project.sqlite": "SQLite",
-        "project.sql_chart_summary": "SQL, gráfico, resumen",
+        "project.blocks_dml_drop": "bloquea escritura / DDL",
+        "project.sqlite": "SQL o archivos",
+        "project.sql_chart_summary": "SQLite, Postgres, CSV",
         "project.openai_or_ollama_docker_compose": "OpenAI u Ollama &middot; Docker Compose",
-        "project.5_step_agent_read_only_sql_guard": "Agente de cinco pasos &middot; SQL de solo lectura &middot; OpenAI u Ollama",
-        "project.python_langchain_react_docker_ollama_typescript_sqlite": "Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite",
+        "project.5_step_agent_read_only_sql_guard": "Pipeline de seis pasos &middot; SQL de solo lectura &middot; OpenAI u Ollama",
+        "project.python_langchain_react_docker_ollama_typescript_sqlite": "Python &middot; LangChain &middot; FastAPI &middot; React &middot; TypeScript &middot; Docker &middot; Ollama &middot; SQLite",
         "project.fig_04": "FIG 04",
         "project.fastapi_fastmcp_autogen": "fastapi-fastmcp-autogen",
         "project.fig_04_fastapi_fastmcp_autogen_architecture": "FIG 04: Arquitectura de fastapi-fastmcp-autogen",
@@ -475,7 +501,7 @@ const I18N = {
         "project.sqlalchemy_fastapi": "SQLAlchemy + FastAPI",
         "project.all_repositories_on_github": "Todos los repositorios en GitHub",
         "project.brief_cv_parsing_embeddings_fastapi_api_projects": "Descripción y análisis de CV <span class=\"flow-arrow\">&rarr;</span> Vectores <span class=\"flow-arrow\">&rarr;</span> API en FastAPI (proyectos, candidatos y equipos) <span class=\"flow-arrow\">&rarr;</span> React y SQLite",
-        "project.5_step_agent_read_only_sql_guard_": "Agente de cinco pasos <span class=\"flow-arrow\">&rarr;</span> Control de solo lectura <span class=\"flow-arrow\">&rarr;</span> SQLite <span class=\"flow-arrow\">&rarr;</span> SQL, gráfico y resumen (OpenAI u Ollama)",
+        "project.5_step_agent_read_only_sql_guard_": "Pipeline de seis pasos <span class=\"flow-arrow\">&rarr;</span> Control de solo lectura <span class=\"flow-arrow\">&rarr;</span> SQLite, PostgreSQL, MySQL o CSV <span class=\"flow-arrow\">&rarr;</span> resumen y gráfico (OpenAI u Ollama)",
         "project.mcp_tools_fastmcp_dynamic_pydantic_models_rest": "Herramientas MCP (FastMCP) <span class=\"flow-arrow\">&harr;</span> Modelos dinámicos de Pydantic <span class=\"flow-arrow\">&harr;</span> API REST (POST y Swagger)",
         "project.fastapi_202_1_search_pgvector_2_classify": "FastAPI 202 <span class=\"flow-arrow\">&rarr;</span> 1. Buscar (pgvector) <span class=\"flow-arrow\">&rarr;</span> 2. Clasificar <span class=\"flow-arrow\">&rarr;</span> 3. Detectar <span class=\"flow-arrow\">&rarr;</span> Evaluar (NDCG@10, precisión, exhaustividad y F1)",
         "ledger.apple_via_tata_consultancy_services_contractor_based": "Apple, a través de Tata Consultancy Services (contratista) &middot; Mi base es Montevideo, Uruguay",
@@ -648,11 +674,20 @@ const I18N = {
 
         'nav.home': 'Inicio', 'nav.chat': 'Asistente', 'nav.about': 'Sobre mí', 'nav.skills': 'Tecnologías',
         'nav.exp': 'Experiencia', 'nav.projects': 'Proyectos', 'nav.contact': 'Contacto',
-        'nav.lang': 'Switch to English', 'nav.langShort': 'EN',
+        'meta.title': 'Constantino Ferrucci | Ingeniero sénior de IA generativa',
+        'meta.description': 'Constantino Ferrucci, ingeniero sénior de IA generativa en Montevideo, Uruguay. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y docencia de visión por computadora en la UNR. Proyectos, experiencia y un asistente al que le podés preguntar.',
+        'meta.og_description': 'Ingeniero sénior de IA generativa en Montevideo. Sistemas RAG y de agentes con LangGraph y MCP, los backends que los sostienen y docencia de visión por computadora en la UNR.',
+        'meta.twitter_description': 'Ingeniero sénior de IA generativa. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y visión por computadora en la UNR.',
+        'meta.og_image_alt': 'Constantino Ferrucci — Ingeniero sénior de IA generativa, Montevideo, Uruguay',
+        'nav.lang': 'EN — Switch to English', 'nav.langShort': 'EN',
+        'nav.langHref': '/', 'nav.langCode': 'en',
+        'pr.p3case': 'Leé el caso de estudio <span aria-hidden="true">&rarr;</span>', 'pr.p3caseHref': '/es/projects/datagentra/',
+        'chat.notice': 'Los mensajes y el historial del chat se envían a través de OpenRouter al proveedor de IA seleccionado. No incluyas información confidencial. Al borrar el chat, el historial solo se elimina de esta página.',
+        'chat.noscript': 'Se necesita JavaScript para usar el asistente interactivo. Podés contactar a Constantino directamente desde la <a href="#contact">sección de contacto</a>.',
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
         'hero.tag': 'Abierto a oportunidades internacionales',
-        'hero.sub': "Desarrollo sistemas RAG y sistemas de agentes, y enseño visión por computadora.",
+        'hero.sub': "Desarrollo asistentes de IA que conectan modelos de lenguaje con documentos y API. También enseño visión por computadora en la UNR.",
         'hero.ctaChat': "Preguntar a mi asistente",
         'hero.ctaCv': "Descargar CV",
         'hero.title': "Ingeniero sénior de IA generativa.",
@@ -675,12 +710,16 @@ const I18N = {
         'flow.n5': 'Respuesta', 'flow.d5': 'Citada, trazable y puntuada por la suite de evaluación',
         'flow.loop': 'La evaluación, la observabilidad y los feedback loops vuelven a alimentar la recuperación &mdash; esa es la parte que evita que la calidad se degrade.',
         'cmd.title': 'Paleta de comandos', 'cmd.open': 'Abrir la paleta de comandos',
+        'cmd.inputLabel': 'Buscar comandos', 'cmd.results': 'Resultados',
+        'cmd.closeAction': 'Cerrar', 'cmd.closeBtn': 'Cerrar paleta de comandos',
         'cmd.placeholder': 'Ir a una sección, preguntar algo, cambiar el tema…',
         'cmd.nav': 'moverse', 'cmd.run': 'ejecutar', 'cmd.close': 'cerrar',
         'cmd.empty': 'No hay nada que coincida.',
         'cmd.gNav': 'Ir a', 'cmd.gAsk': 'Preguntarle al asistente',
         'cmd.gSet': 'Ajustes', 'cmd.gLinks': 'En otro lado',
-        'cmd.theme': 'Cambiar tema claro / oscuro', 'cmd.lang': 'Cambiar a inglés',
+        'cmd.theme': 'Cambiar tema claro / oscuro',
+        'cmd.themeSystem': 'Usar tema del sistema', 'cmd.themeSystemHint': 'sistema',
+        'cmd.lang': 'Cambiar a inglés',
         'cmd.cv': 'Descargar CV', 'cmd.github': 'Abrir GitHub', 'cmd.linkedin': 'Abrir LinkedIn',
         'cmd.email': 'Enviar un mail',
         'exp.label': 'a qué me dedico',
@@ -713,6 +752,19 @@ const I18N = {
         'chat.failed': 'No se pudieron cargar los modelos. Recargá la página.',
         'chat.err': 'No pude responder: %m. Probá de nuevo o elegí otro modelo.',
         'chat.empty': '(respuesta vacía)',
+        'chat.retry': 'Reintentar',
+        'chat.noModels': 'No hay modelos disponibles en este momento.',
+        'chat.loadErr': 'No se pudieron cargar los modelos: %m',
+        'chat.timeout': 'La solicitud excedió el tiempo de espera.',
+        'chat.streamTimeout': 'La respuesta se detuvo antes de finalizar.',
+        'chat.interrupted': 'La respuesta se interrumpió antes de completarse.',
+        'chat.invalidReply': 'El servidor devolvió una respuesta inesperada.',
+        'chat.httpError': 'El servidor respondió con HTTP %s.',
+        'chat.apiError': 'El servicio del asistente devolvió un error.',
+        'chat.responding': 'El asistente está respondiendo…',
+        'chat.replyReady': 'Respuesta del asistente',
+        'chat.cleared': 'Conversación borrada.',
+        'chat.jumpLatest': 'Ir al último mensaje',
 
         'about.label': "Perfil",
         'about.title': "Sobre mí",
@@ -760,20 +812,20 @@ const I18N = {
         'pr.label': 'proyectos', 'pr.title': "Proyectos seleccionados",
         'pr.desc': 'Una selección de lo que hago cuando nadie me lo pide.',
         'pr.new': 'Lo último',
-        'pr.p1lead': "SynergyX-AI compara la descripción de un proyecto con las habilidades de los candidatos. Recomienda perfiles para cada función e identifica las competencias que faltan.",
-        'pr.p1a': "El sistema compara las descripciones de proyectos en texto libre con los perfiles de los candidatos mediante vectores.",
-        'pr.p1b': "Un servicio analiza los currículos y genera perfiles de competencias comparables.",
-        'pr.p1c': "Cada recomendación explica por qué se seleccionó a esa persona.",
-        'pr.p1d': "El backend en FastAPI separa los proyectos, los candidatos y los equipos en módulos de rutas. La interfaz usa React, TypeScript y Vite.",
-        'pr.p1e': "Diseñado para universidades, hackatones y programas de innovación que forman equipos de manera manual.",
+        'pr.p1lead': "SynergyX-AI convierte un conjunto de currículos y la descripción de un proyecto en tres opciones de equipo explicadas (Lean, Balanced y Premium), con roles asignados y brechas de competencias.",
+        'pr.p1a': "Las salidas estructuradas de OpenAI extraen roles, tecnologías, áreas de conocimiento y seniority de currículos en PDF o TXT y los guardan en SQLite.",
+        'pr.p1b': "Los embeddings (text-embedding-3-small) preordenan a los candidatos cuando hay más de 15, antes de que el modelo arme los equipos.",
+        'pr.p1c': "Cada equipo explica su sinergia, el rol de cada integrante y las competencias que le faltan.",
+        'pr.p1d': "El backend en FastAPI y SQLModel separa proyectos, candidatos y equipos en módulos de rutas. La interfaz usa React 19, Vite, TypeScript y Tailwind CSS 4.",
+        'pr.p1e': "Pensado para universidades, hackatones y programas de innovación. 19 tests de backend y 8 de frontend corren en CI con GitHub Actions.",
         'pr.p2lead': "Una misma función puede atender una ruta REST y una herramienta MCP sin duplicar la lógica en ninguna de las dos direcciones.",
         'pr.p2a': "De MCP a FastAPI: inspecciona las herramientas registradas, genera modelos de Pydantic y registra las rutas POST correspondientes.",
         'pr.p2b': "De FastAPI a MCP: recorre las rutas, extrae sus modelos de Pydantic y las expone como herramientas MCP.",
         'pr.p2c': "FastAPI genera la documentación de Swagger automáticamente.",
         'pr.p3lead': "Datagentra recibe una pregunta en inglés, genera SQL, explica el resultado y sugiere un gráfico.",
-        'pr.p3a': "El agente genera SQL, ejecuta la consulta con reintentos, resume el resultado, sugiere un gráfico y serializa la respuesta.",
-        'pr.p3b': "El motor de solo lectura bloquea INSERT, UPDATE, DELETE y DROP.",
-        'pr.p3c': "Funciona con OpenAI o con Ollama en local. Docker Compose coordina los tres servicios.",
+        'pr.p3a': "El pipeline planifica la consulta, genera SQL, la ejecuta con reintentos, resume el resultado, sugiere un gráfico y responde.",
+        'pr.p3b': "Un control de solo lectura en la aplicación bloquea las sentencias de escritura y de esquema (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER y otras) antes de que lleguen a la base de datos.",
+        'pr.p3c': "Consulta SQLite, PostgreSQL, MySQL o archivos CSV y Excel subidos, con OpenAI o con Ollama en local. 87 tests de backend y 15 de frontend corren en CI con GitHub Actions.",
         'pr.p4title': 'Pipeline de reconocimiento de razas de perros',
         'pr.p4lead': "Desarrollé este sistema para el curso de visión por computadora que dicto en la UNR.",
         'pr.p4a': "Tres etapas: búsqueda por similitud entre vectores, clasificación supervisada y detección de objetos.",
@@ -782,7 +834,7 @@ const I18N = {
         'pr.more': 'Más en GitHub',
 
         'ct.label': 'contacto', 'ct.title': "Contacto",
-        'ct.desc': "Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend.",
+        'ct.desc': "Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend: en relación de dependencia o por contrato, en modalidad remota, híbrida o presencial, y con disposición a mudarme.",
         'ct.email': 'Escribime',
         'ft.made': 'Hecho por', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Saltar al contenido', 'a11y.nav': 'Navegación principal',
@@ -800,7 +852,6 @@ function t(key) {
 function applyLang(next, translateContent = true) {
     lang = (next === 'es') ? 'es' : 'en';
     document.documentElement.setAttribute('lang', lang);
-    try { localStorage.setItem('lang', lang); } catch (e) { /* storage blocked */ }
 
     if (translateContent) {
         document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -820,40 +871,89 @@ function applyLang(next, translateContent = true) {
 
     const langBtn = document.getElementById('langToggle');
     langBtn.setAttribute('aria-label', t('nav.lang'));
+    langBtn.setAttribute('lang', lang === 'en' ? 'es' : 'en');
     langBtn.querySelector('.lang-code').textContent = t('nav.langShort');
 
     document.dispatchEvent(new CustomEvent('langchange'));
 }
 
-let storedLang = null;
-try { storedLang = localStorage.getItem('lang'); } catch (e) { /* storage blocked */ }
-if (!storedLang) {
-    // First visit: honour the browser, but default to English for recruiters abroad
-    storedLang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
-}
+// Each language has its own URL (/ and /es/, pre-rendered by scripts/build-es.mjs),
+// so the page's own lang decides the content. The head script handles the
+// redirect from / for Spanish readers; the toggle stores the explicit choice
+// and navigates to the other URL, keeping the current section.
+const pageLang = document.documentElement.lang === 'es' ? 'es' : 'en';
 
-document.getElementById('langToggle').addEventListener('click', () => {
-    const next = lang === 'en' ? 'es' : 'en';
-    withViewTransition(() => applyLang(next));
+// The toggle is a plain link to the other URL (works without JS); with JS it
+// also stores the explicit choice and keeps the current section.
+document.getElementById('langToggle').addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+    e.preventDefault();
+    const next = pageLang === 'en' ? 'es' : 'en';
+    try { localStorage.setItem('lang', next); } catch (err) { /* storage blocked */ }
+    const url = new URL(e.currentTarget.getAttribute('href'), location.href);
+    url.hash = location.hash;
+    location.assign(url.href);
 });
 
-applyLang(storedLang, storedLang === 'es' || document.documentElement.lang !== 'en');
+// Content is already in the page language; only refresh dynamic labels.
+applyLang(pageLang, false);
 
 // ==================== THEME ====================
 // Three states: explicit "light", explicit "dark", or unset = follow the OS.
+// Rendering is separated from persisting so first visits track OS changes
+// without writing to localStorage; only an explicit choice persists.
+const THEME_COLORS = { light: '#f6f5f1', dark: '#0e0e0c' };
 const themeToggle = document.getElementById('themeToggle');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
+function getStoredTheme() {
+    try {
+        const stored = localStorage.getItem('theme');
+        return (stored === 'light' || stored === 'dark') ? stored : null;
+    } catch (e) {
+        return null;
+    }
+}
+
 function currentTheme() {
-    return document.documentElement.getAttribute('data-theme')
-        || (systemDark.matches ? 'dark' : 'light');
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    return systemDark.matches ? 'dark' : 'light';
+}
+
+function syncThemeColorMeta(theme) {
+    const color = THEME_COLORS[theme] || THEME_COLORS.dark;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.setAttribute('content', color);
+    });
+}
+
+function syncThemeLabel() {
+    themeToggle.setAttribute('aria-label', t(currentTheme() === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
+}
+
+function renderTheme(override) {
+    if (override === 'light' || override === 'dark') {
+        document.documentElement.setAttribute('data-theme', override);
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    const effective = currentTheme();
+    syncThemeColorMeta(effective);
+    syncThemeLabel();
+    document.dispatchEvent(new CustomEvent('themechange', {
+        detail: { theme: effective, source: override ? 'explicit' : 'system' }
+    }));
 }
 
 function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked */ }
-    themeToggle.setAttribute('aria-label', t(theme === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
-    document.dispatchEvent(new CustomEvent('themechange'));
+    if (theme === 'light' || theme === 'dark') {
+        try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked */ }
+        renderTheme(theme);
+    } else {
+        try { localStorage.removeItem('theme'); } catch (e) { /* storage blocked */ }
+        renderTheme(null);
+    }
 }
 
 themeToggle.addEventListener('click', () => {
@@ -862,44 +962,204 @@ themeToggle.addEventListener('click', () => {
 });
 
 // The label describes the *next* state, so it has to follow a language change.
-document.addEventListener('langchange', () => {
-    themeToggle.setAttribute('aria-label', t(currentTheme() === 'dark' ? 'nav.themeLight' : 'nav.themeDark'));
-});
+document.addEventListener('langchange', syncThemeLabel);
 
 // Follow the OS while the user has not made an explicit choice
 systemDark.addEventListener('change', () => {
     if (!document.documentElement.hasAttribute('data-theme')) {
-        document.dispatchEvent(new CustomEvent('themechange'));
+        renderTheme(null);
     }
 });
 
-applyTheme(currentTheme());
+renderTheme(getStoredTheme());
+
+// ==================== OVERLAY & FOCUS HELPERS ====================
+// Single owner for document body scroll lock across modal overlays
+// (mobile drawer and command palette).
+const scrollLockOwners = new Set();
+
+function acquireScrollLock(owner) {
+    scrollLockOwners.add(owner);
+    document.body.style.overflow = 'hidden';
+}
+
+function releaseScrollLock(owner) {
+    scrollLockOwners.delete(owner);
+    if (scrollLockOwners.size === 0) {
+        document.body.style.overflow = '';
+    }
+}
+
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+        if (el.closest('[hidden], [inert]')) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+}
+
+function trapTabInContainer(event, container) {
+    if (event.key !== 'Tab') return;
+    const focusables = getFocusableElements(container);
+    if (!focusables.length) {
+        event.preventDefault();
+        return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (!container.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+    }
+}
+
+function findSectionHeading(target) {
+    if (!target) return null;
+    if (/^H[1-6]$/.test(target.tagName)) return target;
+    return target.querySelector('h1, h2, h3, h4, h5, h6') || target;
+}
+
+function focusHeadingTemporarily(heading) {
+    if (!heading) return;
+    if (!heading.hasAttribute('tabindex')) {
+        heading.setAttribute('tabindex', '-1');
+        heading.addEventListener('blur', () => {
+            if (heading.getAttribute('tabindex') === '-1') {
+                heading.removeAttribute('tabindex');
+            }
+        }, { once: true });
+    }
+    heading.focus({ preventScroll: true });
+}
+
+function navigateToSection(hash, { updateHash = false } = {}) {
+    const target = hash ? document.querySelector(hash) : null;
+    if (!target) return;
+    if (updateHash && window.location.hash !== hash) {
+        try { history.pushState(null, '', hash); } catch (e) { /* restricted history */ }
+    }
+    target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    focusHeadingTemporarily(findSectionHeading(target));
+}
 
 // ==================== MOBILE NAV ====================
 const hamburger = document.getElementById('hamburger');
 const navLinksEl = document.getElementById('navLinks');
 const navBackdrop = document.getElementById('navBackdrop');
+const mobileNavQuery = window.matchMedia('(max-width: 900px)');
 
-function setMenu(open) {
+// Background regions and other nav controls made inert while the mobile drawer
+// is open as a modal. #hamburger stays interactive so pointer users can close
+// via the X button; #navBackdrop stays clickable to dismiss.
+const drawerInertTargets = [
+    document.querySelector('.skip-link'),
+    document.getElementById('main'),
+    document.querySelector('footer.site-foot'),
+    document.getElementById('toTop'),
+    document.querySelector('.nav .brand'),
+    ...Array.from(document.querySelectorAll('.nav-actions > *')).filter(el => el !== hamburger)
+].filter(Boolean);
+
+function isMenuOpen() {
+    return hamburger.getAttribute('aria-expanded') === 'true';
+}
+
+function syncMenuLabel() {
+    const open = isMenuOpen();
+    hamburger.setAttribute('aria-label', t(open ? 'a11y.menuClose' : 'a11y.menu'));
+    if (open) {
+        navLinksEl.setAttribute('aria-label', t('a11y.nav'));
+    }
+}
+
+function setDrawerBackgroundInert(inert) {
+    drawerInertTargets.forEach(el => {
+        el.inert = inert;
+    });
+}
+
+function setMenu(open, { restoreFocus = false } = {}) {
+    const wasOpen = isMenuOpen();
+    if (open && !mobileNavQuery.matches) return;
+    if (open === wasOpen) {
+        syncMenuLabel();
+        return;
+    }
     navLinksEl.classList.toggle('mobile-open', open);
     navBackdrop.classList.toggle('visible', open);
     hamburger.setAttribute('aria-expanded', String(open));
-    hamburger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (open) navLinksEl.querySelector('.nav-link').focus();
+    if (open) {
+        navLinksEl.setAttribute('role', 'dialog');
+        navLinksEl.setAttribute('aria-modal', 'true');
+        navLinksEl.setAttribute('aria-label', t('a11y.nav'));
+        setDrawerBackgroundInert(true);
+        acquireScrollLock('nav');
+    } else {
+        navLinksEl.removeAttribute('role');
+        navLinksEl.removeAttribute('aria-modal');
+        navLinksEl.removeAttribute('aria-label');
+        setDrawerBackgroundInert(false);
+        releaseScrollLock('nav');
+    }
+    syncMenuLabel();
+    if (open) {
+        const firstLink = navLinksEl.querySelector('.nav-link');
+        if (firstLink) firstLink.focus();
+    } else if (restoreFocus && window.getComputedStyle(hamburger).display !== 'none') {
+        hamburger.focus();
+    }
 }
 
-hamburger.addEventListener('click', () => setMenu(hamburger.getAttribute('aria-expanded') !== 'true'));
-navBackdrop.addEventListener('click', () => setMenu(false));
-navLinksEl.addEventListener('click', e => { if (e.target.closest('.nav-link')) setMenu(false); });
+hamburger.addEventListener('click', () => {
+    const next = !isMenuOpen();
+    setMenu(next, { restoreFocus: !next });
+});
+navBackdrop.addEventListener('click', () => setMenu(false, { restoreFocus: true }));
+navLinksEl.addEventListener('click', e => {
+    const link = e.target.closest('.nav-link');
+    if (!link || !isMenuOpen()) return;
+    const hash = link.getAttribute('href');
+    if (hash && hash.startsWith('#')) {
+        e.preventDefault();
+        setMenu(false, { restoreFocus: false });
+        navigateToSection(hash, { updateHash: true });
+    } else {
+        setMenu(false, { restoreFocus: false });
+    }
+});
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
-        setMenu(false);
-        hamburger.focus();
+    if (!isMenuOpen() || isCmdkOpen()) return;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(false, { restoreFocus: true });
+        return;
+    }
+    if (e.key === 'Tab') {
+        trapTabInContainer(e, navLinksEl);
     }
 });
 // Leaving the mobile breakpoint must not strand the page in the open state
-window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+mobileNavQuery.addEventListener('change', e => {
+    if (!e.matches && isMenuOpen()) setMenu(false, { restoreFocus: false });
+});
+document.addEventListener('langchange', syncMenuLabel);
+syncMenuLabel();
 
 // ==================== NAV STATE ON SCROLL ====================
 // rAF-throttled: the old handler ran a querySelector + offsetTop read per link
@@ -907,6 +1167,12 @@ window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.
 const nav = document.getElementById('nav');
 const toTop = document.getElementById('toTop');
 let scrollTicking = false;
+
+function syncToTopLabel() {
+    toTop.setAttribute('aria-label', t('a11y.top'));
+}
+document.addEventListener('langchange', syncToTopLabel);
+syncToTopLabel();
 
 function onScrollFrame() {
     const y = window.scrollY;
@@ -954,16 +1220,31 @@ navLinkEls.forEach(l => {
 });
 
 // ==================== REVEAL ON SCROLL ====================
-const revealObserver = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            obs.unobserve(entry.target);          // reveal is one-shot
-        }
+// Keep .reveal content visible by default; only enable reveal hiding after
+// the IntersectionObserver is installed so JS failure never hides #chat.
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh && rect.bottom > 0) el.classList.add('visible');
     });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                obs.unobserve(entry.target);          // reveal is one-shot
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    revealEls.forEach(el => {
+        if (!el.classList.contains('visible')) revealObserver.observe(el);
+    });
+    document.documentElement.classList.add('js');
+} else {
+    revealEls.forEach(el => el.classList.add('visible'));
+}
 
 // ==================== CHAT BOT ====================
 const WORKER_URL = 'https://prueba.constantino-ferrucci.workers.dev';
@@ -972,9 +1253,150 @@ const WORKER_URL = 'https://prueba.constantino-ferrucci.workers.dev';
 // 'gpt-5.6-terra-pro', so includes() could silently pick the wrong one.
 const DEFAULT_MODEL_ID = 'openai/gpt-5.6-terra';
 
-let conversationHistory = [];
+// Stay well under the Worker's request limits (worker/worker.js: MAX_MESSAGES 40,
+// MAX_TOTAL_CHARS 24 000, MAX_REQUEST_BYTES 64 KiB) so long conversations keep
+// working: the oldest turns are dropped first. 16 000 chars stays under the
+// byte cap even with multi-byte text and JSON escaping.
+const HISTORY_MAX_MESSAGES = 30;
+const HISTORY_MAX_CHARS = 16_000;
+
+function trimHistory(messages) {
+    const out = messages.slice();
+    let total = out.reduce((n, m) => n + m.content.length, 0);
+    while (out.length > 1 && (out.length > HISTORY_MAX_MESSAGES || total > HISTORY_MAX_CHARS)) {
+        total -= out.shift().content.length;
+        // The conversation sent upstream always starts with a visitor turn.
+        while (out.length > 1 && out[0].role !== 'user') total -= out.shift().content.length;
+    }
+    return out;
+}
+
+const MODELS_TIMEOUT_MS = 20_000;
+const CHAT_TOTAL_TIMEOUT_MS = 60_000;
+const STREAM_IDLE_TIMEOUT_MS = 20_000;
+const SCROLL_BOTTOM_THRESHOLD_PX = 48;
+
+let conversationTurns = [];
+let conversationGen = 0;
+let nextTurnId = 1;
+let isSending = false;
+let activeSendToken = 0;
+let activeAbort = null;
+let stickToBottom = true;
+let announceTimer = null;
+
 let allModels = [];
 let modelsByProvider = {};
+let modelsPromise = null;
+let modelsState = 'idle'; // 'idle' | 'loading' | 'ready' | 'empty' | 'error' | 'pick'
+let modelsErrorDetail = '';
+
+// Standalone incremental SSE parser (WHATWG EventSource framing).
+// Supports CR, LF and CRLF line endings across chunk boundaries, multi-line
+// data fields, SSE comments, [DONE] termination, and EOF-without-[DONE].
+function createSSEParser(onEvent) {
+    let lineBuffer = '';
+    let dataLines = [];
+    let eventType = '';
+    let pendingCR = false;
+    let sawStart = false;
+    let completed = false;
+
+    function dispatchEvent() {
+        if (completed) return;
+        if (dataLines.length === 0) {
+            eventType = '';
+            return;
+        }
+        const data = dataLines.join('\n');
+        const event = eventType || 'message';
+        dataLines = [];
+        eventType = '';
+        if (data.trim() === '[DONE]') {
+            completed = true;
+            if (onEvent) onEvent({ type: 'done', event, data: '[DONE]' });
+            return;
+        }
+        if (onEvent) onEvent({ type: 'event', event, data });
+    }
+
+    function processLine(line) {
+        if (completed) return;
+        if (line === '') {
+            dispatchEvent();
+            return;
+        }
+        if (line.startsWith(':')) return;
+        const colonIdx = line.indexOf(':');
+        let field;
+        let value;
+        if (colonIdx === -1) {
+            field = line;
+            value = '';
+        } else {
+            field = line.slice(0, colonIdx);
+            value = line.slice(colonIdx + 1);
+            if (value.startsWith(' ')) value = value.slice(1);
+        }
+        if (field === 'data') {
+            dataLines.push(value);
+        } else if (field === 'event') {
+            eventType = value;
+        }
+    }
+
+    function feed(chunk) {
+        if (!chunk || completed) return;
+        let i = 0;
+        if (!sawStart) {
+            sawStart = true;
+            if (chunk.charCodeAt(0) === 0xFEFF) i = 1;
+        }
+        if (pendingCR) {
+            pendingCR = false;
+            if (i < chunk.length && chunk.charCodeAt(i) === 10) i += 1;
+        }
+        let segStart = i;
+        while (i < chunk.length && !completed) {
+            const code = chunk.charCodeAt(i);
+            if (code === 13 || code === 10) {
+                if (i > segStart) lineBuffer += chunk.slice(segStart, i);
+                const line = lineBuffer;
+                lineBuffer = '';
+                processLine(line);
+                if (code === 13) {
+                    if (i + 1 < chunk.length) {
+                        if (chunk.charCodeAt(i + 1) === 10) i += 1;
+                    } else {
+                        pendingCR = true;
+                    }
+                }
+                i += 1;
+                segStart = i;
+            } else {
+                i += 1;
+            }
+        }
+        if (!completed && segStart < chunk.length) {
+            lineBuffer += chunk.slice(segStart);
+        }
+    }
+
+    function finish() {
+        const hasTrailingData = !completed && (lineBuffer.length > 0 || dataLines.length > 0);
+        return {
+            completed,
+            interrupted: !completed,
+            hasTrailingData
+        };
+    }
+
+    return {
+        feed,
+        finish,
+        isCompleted: () => completed
+    };
+}
 
 // ==================== LAZY CHAT MARKDOWN DEPS ====================
 // marked + DOMPurify ship zero bytes on first paint. They are injected on the
@@ -1018,6 +1440,12 @@ const userInputEl = document.getElementById('userInput');
 const sendBtn = document.getElementById('sendBtn');
 const suggestionsEl = document.getElementById('chatSuggestions');
 const statusEl = document.getElementById('modelsStatus');
+const retryModelsBtn = document.getElementById('retryModelsBtn');
+const providerSelectEl = document.getElementById('providerSelect');
+const modelSelectEl = document.getElementById('modelSelectEl');
+const selectedModelEl = document.getElementById('selectedModel');
+const jumpLatestBtn = document.getElementById('jumpLatestBtn');
+const chatLiveStatusEl = document.getElementById('chatLiveStatus');
 
 function greetingHTML() {
     return `
@@ -1045,7 +1473,7 @@ advancedBtn.addEventListener('click', () => {
 suggestionsEl.addEventListener('click', e => {
     kickChatDeps();
     const chip = e.target.closest('.suggestion');
-    if (!chip) return;
+    if (!chip || isSending) return;
     userInputEl.value = chip.textContent.trim();
     sendMessage();
 });
@@ -1054,13 +1482,67 @@ suggestionsEl.addEventListener('click', e => {
 // warm by the time the first reply needs rendering.
 userInputEl.addEventListener('focus', kickChatDeps, { once: true });
 userInputEl.addEventListener('click', kickChatDeps, { once: true });
-new IntersectionObserver((entries, obs) => {
-    if (entries[0].isIntersecting) { kickChatDeps(); obs.disconnect(); }
-}).observe(document.getElementById('chat'));
+if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries, obs) => {
+        if (entries[0].isIntersecting) { kickChatDeps(); obs.disconnect(); }
+    }).observe(document.getElementById('chat'));
+}
 
-let modelsPromise;
 const overlay = document.getElementById('loadingOverlay');
-overlay.classList.add('hidden');
+function setOverlayVisible(visible) {
+    overlay.hidden = !visible;
+    overlay.classList.toggle('hidden', !visible);
+}
+setOverlayVisible(false);
+
+function extractErrorMessage(data, fallback) {
+    if (!data || typeof data !== 'object') return fallback;
+    if (typeof data.error === 'string' && data.error.trim()) return data.error.trim();
+    if (data.error && typeof data.error.message === 'string' && data.error.message.trim()) {
+        return data.error.message.trim();
+    }
+    return fallback;
+}
+
+async function readHttpError(response) {
+    const fallback = t('chat.httpError').replace('%s', String(response.status));
+    try {
+        const text = await response.text();
+        if (!text) return fallback;
+        try {
+            const parsed = JSON.parse(text);
+            return extractErrorMessage(parsed, fallback);
+        } catch {
+            return fallback;
+        }
+    } catch {
+        return fallback;
+    }
+}
+
+function renderModelsStatus() {
+    if (modelsState === 'ready') {
+        statusEl.textContent = t('chat.ready').replace('%n', allModels.length);
+        statusEl.className = 'advanced-hint ok';
+        retryModelsBtn.hidden = true;
+    } else if (modelsState === 'empty') {
+        statusEl.textContent = t('chat.noModels');
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = false;
+    } else if (modelsState === 'error') {
+        statusEl.textContent = t('chat.loadErr').replace('%m', modelsErrorDetail || t('chat.apiError'));
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = false;
+    } else if (modelsState === 'pick') {
+        statusEl.textContent = t('chat.pick');
+        statusEl.className = 'advanced-hint err';
+        retryModelsBtn.hidden = true;
+    } else {
+        statusEl.textContent = '';
+        statusEl.className = 'advanced-hint';
+        retryModelsBtn.hidden = true;
+    }
+}
 
 function ensureModels() {
     if (!modelsPromise) modelsPromise = loadModels();
@@ -1068,22 +1550,49 @@ function ensureModels() {
 }
 
 async function loadModels() {
-    const status = statusEl;
-    overlay.classList.remove('hidden');
+    modelsState = 'loading';
+    modelsErrorDetail = '';
+    retryModelsBtn.disabled = true;
+    setOverlayVisible(true);
+
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, MODELS_TIMEOUT_MS);
 
     try {
-        const response = await fetch(`${WORKER_URL}/models`);
-        if (!response.ok) throw new Error(`El servidor respondió ${response.status}`);
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.message || 'Error al cargar modelos');
+        const response = await fetch(`${WORKER_URL}/models`, { signal: controller.signal });
+        if (!response.ok) {
+            throw new Error(await readHttpError(response));
+        }
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (!data || typeof data !== 'object') {
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (data.error) {
+            throw new Error(extractErrorMessage(data, t('chat.apiError')));
+        }
+        if (!Array.isArray(data.data)) {
+            throw new Error(t('chat.invalidReply'));
+        }
 
         allModels = data.data.filter(model => {
-            const input = model.architecture?.input_modalities || [];
-            const output = model.architecture?.output_modalities || [];
+            if (!model || typeof model.id !== 'string') return false;
+            const arch = model.architecture;
+            if (!arch) return true;
+            const input = Array.isArray(arch.input_modalities) ? arch.input_modalities : [];
+            const output = Array.isArray(arch.output_modalities) ? arch.output_modalities : [];
             return input.includes('text') && output.includes('text');
         });
 
-        allModels.sort((a, b) => a.name.localeCompare(b.name));
+        allModels.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
 
         modelsByProvider = {};
         allModels.forEach(model => {
@@ -1094,43 +1603,67 @@ async function loadModels() {
 
         populateProviders();
 
+        if (allModels.length === 0) {
+            onProviderChange();
+            modelsState = 'empty';
+            modelsPromise = null; // allow a later attempt or Retry to refetch
+            renderModelsStatus();
+            return false;
+        }
+
         const defaultModel = allModels.find(m => m.id === DEFAULT_MODEL_ID)
             || allModels.find(m => m.id.includes('gpt-4o-mini'))
             || allModels[0];
         if (defaultModel) {
             const parts = defaultModel.id.split('/');
-            document.getElementById('providerSelect').value = parts.length > 1 ? parts[0] : 'other';
+            providerSelectEl.value = parts.length > 1 ? parts[0] : 'other';
             onProviderChange();
-            document.getElementById('modelSelectEl').value = defaultModel.id;
-            document.getElementById('selectedModel').value = defaultModel.id;
+            modelSelectEl.value = defaultModel.id;
+            selectedModelEl.value = defaultModel.id;
         }
 
-        status.textContent = t('chat.ready').replace('%n', allModels.length);
-        status.className = 'advanced-hint ok';
-        overlay.classList.add('hidden');
+        modelsState = 'ready';
+        renderModelsStatus();
+        return true;
     } catch (error) {
-        status.textContent = `Error: ${error.message}`;
-        status.className = 'advanced-hint err';
-        overlay.querySelector('.loader-text').textContent = t('chat.failed');
+        modelsState = 'error';
+        modelsErrorDetail = timedOut
+            ? t('chat.timeout')
+            : (error && error.message ? error.message : t('chat.apiError'));
+        modelsPromise = null; // clear failed promise so a later attempt refetches
+        renderModelsStatus();
+        return false;
+    } finally {
+        clearTimeout(timer);
+        retryModelsBtn.disabled = false;
+        setOverlayVisible(false);
     }
 }
 
 function populateProviders() {
-    const sel = document.getElementById('providerSelect');
-    sel.innerHTML = `<option value="">${t('chat.provider')}…</option>`;
+    providerSelectEl.textContent = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.setAttribute('data-i18n', 'chat.providerPrompt');
+    placeholder.textContent = t('chat.providerPrompt');
+    providerSelectEl.appendChild(placeholder);
     Object.keys(modelsByProvider).sort().forEach(provider => {
         const opt = document.createElement('option');
         opt.value = provider;
         opt.textContent = provider;
-        sel.appendChild(opt);
+        providerSelectEl.appendChild(opt);
     });
 }
 
 function onProviderChange() {
-    const provider = document.getElementById('providerSelect').value;
-    const modelSel = document.getElementById('modelSelectEl');
-    modelSel.innerHTML = `<option value="">${t('chat.modelLabel')}…</option>`;
-    document.getElementById('selectedModel').value = '';
+    const provider = providerSelectEl.value;
+    modelSelectEl.textContent = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.setAttribute('data-i18n', 'chat.modelPrompt');
+    placeholder.textContent = t('chat.modelPrompt');
+    modelSelectEl.appendChild(placeholder);
+    selectedModelEl.value = '';
 
     if (!provider || !modelsByProvider[provider]) return;
 
@@ -1139,209 +1672,565 @@ function onProviderChange() {
         opt.value = model.id;
         const parts = model.id.split('/');
         opt.textContent = model.name || (parts.length > 1 ? parts.slice(1).join('/') : model.id);
-        modelSel.appendChild(opt);
+        modelSelectEl.appendChild(opt);
     });
     // Auto-pick the first model so the send button is never silently inert
-    if (modelSel.options.length > 1) {
-        modelSel.selectedIndex = 1;
-        document.getElementById('selectedModel').value = modelSel.value;
+    if (modelSelectEl.options.length > 1) {
+        modelSelectEl.selectedIndex = 1;
+        selectedModelEl.value = modelSelectEl.value;
     }
 }
 
 function onModelChange() {
-    document.getElementById('selectedModel').value = document.getElementById('modelSelectEl').value;
+    selectedModelEl.value = modelSelectEl.value;
+    if (selectedModelEl.value && modelsState === 'pick') {
+        modelsState = 'ready';
+        renderModelsStatus();
+    }
+}
+
+function setBusy(busy) {
+    sendBtn.disabled = busy;
+    if (busy) {
+        sendBtn.setAttribute('aria-busy', 'true');
+        chatMessagesEl.setAttribute('aria-busy', 'true');
+    } else {
+        sendBtn.removeAttribute('aria-busy');
+        chatMessagesEl.removeAttribute('aria-busy');
+    }
+}
+
+function announceStatus(message) {
+    if (!chatLiveStatusEl) return;
+    clearTimeout(announceTimer);
+    chatLiveStatusEl.textContent = '';
+    if (!message) return;
+    announceTimer = setTimeout(() => {
+        chatLiveStatusEl.textContent = message;
+    }, 30);
+}
+
+function isNearBottom() {
+    const distance = chatMessagesEl.scrollHeight - chatMessagesEl.scrollTop - chatMessagesEl.clientHeight;
+    return distance <= SCROLL_BOTTOM_THRESHOLD_PX;
+}
+
+function maybeScrollToLatest(force = false) {
+    if (force || stickToBottom) {
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        stickToBottom = true;
+        jumpLatestBtn.hidden = true;
+    } else {
+        jumpLatestBtn.hidden = false;
+    }
+}
+
+function removeTurnById(turnId) {
+    const idx = conversationTurns.findIndex(turn => turn.id === turnId);
+    if (idx !== -1) conversationTurns.splice(idx, 1);
+}
+
+function markTurnComplete(turnId) {
+    const turn = conversationTurns.find(item => item.id === turnId);
+    if (turn) turn.status = 'complete';
 }
 
 function clearConversation() {
-    conversationHistory = [];
+    conversationGen += 1;
+    activeSendToken += 1;
+    if (activeAbort) {
+        const abort = activeAbort;
+        activeAbort = null;
+        abort('clear');
+    }
+    isSending = false;
+    setBusy(false);
+    conversationTurns = [];
     chatMessagesEl.innerHTML = greetingHTML();
+    stickToBottom = true;
+    jumpLatestBtn.hidden = true;
     suggestionsEl.classList.remove('hidden');
+    announceStatus(t('chat.cleared'));
     userInputEl.focus();
 }
 
-document.getElementById('providerSelect').addEventListener('change', onProviderChange);
-document.getElementById('modelSelectEl').addEventListener('change', onModelChange);
+providerSelectEl.addEventListener('change', onProviderChange);
+modelSelectEl.addEventListener('change', onModelChange);
+retryModelsBtn.addEventListener('click', () => { ensureModels(); });
 document.getElementById('clearBtn').addEventListener('click', clearConversation);
-sendBtn.addEventListener('click', sendMessage);
+sendBtn.addEventListener('click', () => { sendMessage(); });
 
-// Enter sends, Shift+Enter breaks the line; the box grows with the content
+chatMessagesEl.addEventListener('scroll', () => {
+    stickToBottom = isNearBottom();
+    jumpLatestBtn.hidden = stickToBottom;
+}, { passive: true });
+
+jumpLatestBtn.addEventListener('click', () => {
+    maybeScrollToLatest(true);
+    chatMessagesEl.focus({ preventScroll: true });
+});
+
+document.addEventListener('langchange', () => {
+    if (modelsState !== 'idle' && modelsState !== 'loading') renderModelsStatus();
+});
+
+// Enter sends, Shift+Enter breaks the line; ignore Enter during IME composition.
 userInputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
 });
 userInputEl.addEventListener('input', () => {
     userInputEl.style.height = 'auto';
     userInputEl.style.height = Math.min(userInputEl.scrollHeight, 140) + 'px';
 });
 
-function scrollChatToEnd() {
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-}
-
 async function sendMessage() {
-    if (!userInputEl.value.trim()) return;
-    if (!document.getElementById('selectedModel').value) await ensureModels();
-    const modelId = document.getElementById('selectedModel').value;
-    const userInput = userInputEl.value.trim();
-
+    if (isSending) return;
+    const rawDraft = userInputEl.value;
+    const userInput = rawDraft.trim();
     if (!userInput) return;
-    if (!modelId) {
-        advancedBtn.setAttribute('aria-expanded', 'true');
-        advancedPanel.hidden = false;
-        statusEl.textContent = t('chat.pick');
-        statusEl.className = 'advanced-hint err';
-        return;
-    }
 
-    suggestionsEl.classList.add('hidden');
+    // Acquire the send lock synchronously before the first await.
+    isSending = true;
+    const myToken = ++activeSendToken;
+    const myGen = conversationGen;
+    setBusy(true);
 
-    addMessage('user', userInput);
-    userInputEl.value = '';
-    userInputEl.style.height = 'auto';
-
-    const typing = document.createElement('div');
-    typing.className = 'message assistant';
-    typing.innerHTML = `
-        <div class="message-header">
-            <div class="msg-avatar" aria-hidden="true">CF</div>
-            <span class="msg-label">${t('chat.thinking')}</span>
-        </div>
-        <div class="typing-indicator" aria-hidden="true">
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-        </div>
-    `;
-    chatMessagesEl.appendChild(typing);
-    scrollChatToEnd();
-    sendBtn.disabled = true;
-    sendBtn.setAttribute('aria-busy', 'true');
-
-    conversationHistory.push({ role: 'user', content: userInput });
+    let typing = null;
+    let userTurnId = null;
+    let totalTimer = null;
+    let abortReason = null;
 
     try {
+        if (!selectedModelEl.value) {
+            await ensureModels();
+        }
+        if (myGen !== conversationGen) return;
+
+        const modelId = selectedModelEl.value;
+        if (!modelId) {
+            advancedBtn.setAttribute('aria-expanded', 'true');
+            advancedPanel.hidden = false;
+            if (modelsState === 'ready' || modelsState === 'idle') {
+                modelsState = 'pick';
+                renderModelsStatus();
+            }
+            return;
+        }
+
+        suggestionsEl.classList.add('hidden');
+        addMessage('user', userInput, { forceScroll: true });
+        if (userInputEl.value === rawDraft) {
+            userInputEl.value = '';
+            userInputEl.style.height = 'auto';
+        }
+
+        typing = document.createElement('div');
+        typing.className = 'message assistant';
+        typing.setAttribute('aria-live', 'off');
+        typing.setAttribute('aria-busy', 'true');
+        typing.innerHTML = `
+            <div class="message-header">
+                <div class="msg-avatar" aria-hidden="true">CF</div>
+                <span class="msg-label"></span>
+            </div>
+            <div class="typing-indicator" aria-hidden="true">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        `;
+        typing.querySelector('.msg-label').textContent = t('chat.thinking');
+        chatMessagesEl.appendChild(typing);
+        maybeScrollToLatest(false);
+        announceStatus(t('chat.responding'));
+
+        userTurnId = nextTurnId++;
+        conversationTurns.push({
+            id: userTurnId,
+            gen: myGen,
+            role: 'user',
+            content: userInput,
+            status: 'pending'
+        });
+
+        const outboundMessages = trimHistory(conversationTurns
+            .filter(turn => turn.gen === myGen && (turn.status === 'complete' || turn.id === userTurnId))
+            .map(({ role, content }) => ({ role, content })));
+
+        const controller = new AbortController();
+        const abortRequest = reason => {
+            if (!abortReason) abortReason = reason;
+            controller.abort();
+        };
+        activeAbort = abortRequest;
+        totalTimer = setTimeout(() => abortRequest('total-timeout'), CHAT_TOTAL_TIMEOUT_MS);
+
         const response = await fetch(`${WORKER_URL}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: modelId, messages: conversationHistory, temperature: 0.7, stream: true })
+            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true }),
+            signal: controller.signal
         });
+
+        if (myGen !== conversationGen) return;
+
+        if (!response.ok) {
+            const httpErr = await readHttpError(response);
+            if (myGen !== conversationGen) return;
+            if (abortReason === 'total-timeout') throw new Error(t('chat.timeout'));
+            throw new Error(httpErr);
+        }
 
         // The Worker deploys separately from this page. An older Worker ignores
         // `stream` and answers with buffered JSON, so branch on what came back
         // rather than on what we asked for.
-        const streaming = response.ok && response.body
-            && (response.headers.get('content-type') || '').includes('text/event-stream');
+        const contentType = (response.headers.get('content-type') || '').toLowerCase();
+        const streaming = Boolean(response.body) && contentType.includes('text/event-stream');
 
-        let reply;
         if (streaming) {
-            reply = await streamReply(response, typing);
+            const result = await streamReply(response, typing, {
+                myGen,
+                signal: controller.signal,
+                getAbortReason: () => abortReason,
+                onIdleTimeout: () => abortRequest('idle-timeout')
+            });
+            typing = null;
+            if (myGen !== conversationGen || result.status === 'aborted') return;
+
+            if (result.status === 'complete') {
+                if (result.text) {
+                    markTurnComplete(userTurnId);
+                    conversationTurns.push({
+                        id: nextTurnId++,
+                        gen: myGen,
+                        role: 'assistant',
+                        content: result.text,
+                        status: 'complete'
+                    });
+                } else {
+                    removeTurnById(userTurnId);
+                }
+                const announced = result.msgEl
+                    ? (result.msgEl.querySelector('.msg-body')?.textContent || '').trim()
+                    : result.text;
+                announceStatus(announced ? `${t('chat.replyReady')}: ${announced}` : t('chat.empty'));
+            } else {
+                // Interrupted stream: never store as a successful assistant turn.
+                removeTurnById(userTurnId);
+                if (!result.msgEl) {
+                    addMessage('assistant', '', { interrupted: true, note: result.reason || t('chat.interrupted') });
+                }
+                announceStatus(result.reason || t('chat.interrupted'));
+            }
         } else {
-            const data = await response.json();
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                if (myGen !== conversationGen) return;
+                if (abortReason === 'total-timeout') throw new Error(t('chat.timeout'));
+                throw new Error(t('chat.invalidReply'));
+            }
+            if (myGen !== conversationGen) return;
             typing.remove();
-            if (data.error) throw new Error(data.error.message || 'Error en la API');
-            reply = (data.choices?.[0]?.message?.content || '').trim();
-            addMessage('assistant', reply || t('chat.empty'));
+            typing = null;
+
+            if (!data || typeof data !== 'object') {
+                throw new Error(t('chat.invalidReply'));
+            }
+            if (data.error) {
+                throw new Error(extractErrorMessage(data, t('chat.apiError')));
+            }
+            if (!Array.isArray(data.choices) || data.choices.length === 0
+                || typeof data.choices[0]?.message?.content !== 'string') {
+                throw new Error(t('chat.invalidReply'));
+            }
+
+            const reply = data.choices[0].message.content.trim();
+            const msgEl = addMessage('assistant', reply || t('chat.empty'));
+            if (reply) {
+                markTurnComplete(userTurnId);
+                conversationTurns.push({
+                    id: nextTurnId++,
+                    gen: myGen,
+                    role: 'assistant',
+                    content: reply,
+                    status: 'complete'
+                });
+            } else {
+                removeTurnById(userTurnId);
+            }
+            const announced = (msgEl.querySelector('.msg-body')?.textContent || '').trim();
+            announceStatus(announced ? `${t('chat.replyReady')}: ${announced}` : t('chat.empty'));
         }
-        conversationHistory.push({ role: 'assistant', content: reply });
     } catch (error) {
-        typing.remove();
-        conversationHistory.pop();          // don't poison the history with a failed turn
-        addMessage('assistant', t('chat.err').replace('%m', error.message));
+        if (typing) {
+            typing.remove();
+            typing = null;
+        }
+        if (userTurnId !== null) removeTurnById(userTurnId);
+        if (myGen !== conversationGen) return;
+
+        const errText = abortReason === 'total-timeout'
+            ? t('chat.timeout')
+            : abortReason === 'idle-timeout'
+                ? t('chat.streamTimeout')
+                : ((error && error.name === 'AbortError')
+                    ? t('chat.timeout')
+                    : ((error && error.message) ? error.message : t('chat.apiError')));
+        const displayErr = t('chat.err').replace('%m', errText);
+        addMessage('assistant', displayErr, { plainText: true });
+        announceStatus(displayErr);
+    } finally {
+        clearTimeout(totalTimer);
+        if (typing) typing.remove();
+        if (activeSendToken === myToken) {
+            activeAbort = null;
+            isSending = false;
+            setBusy(false);
+        }
     }
-    sendBtn.disabled = false;
-    sendBtn.removeAttribute('aria-busy');
-    userInputEl.focus();
 }
 
-// Reads the Worker's SSE relay and paints tokens as they arrive. Returns the
-// full reply so the caller can append it to the conversation history.
-async function streamReply(response, typing) {
+// Reads the Worker's SSE relay and paints tokens as they arrive into a
+// non-live visual bubble. Returns completion status so interrupted replies
+// are flagged visually and kept out of conversation history.
+async function streamReply(response, typing, { myGen, signal, getAbortReason, onIdleTimeout }) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '';
     let text = '';
-    let live = null;
+    let msgEl = null;
+    let liveBody = null;
+    let textNode = null;
     let queued = false;
+    let rafId = null;
     let pending = '';
-    let textNode;
+    let streamError = null;
+    let invalidPayload = false;
+    let idleTimer = null;
+
+    const clearIdle = () => {
+        if (idleTimer !== null) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+        }
+    };
+    const armIdle = () => {
+        clearIdle();
+        idleTimer = setTimeout(() => {
+            onIdleTimeout();
+            reader.cancel().catch(() => { /* already closed */ });
+        }, STREAM_IDLE_TIMEOUT_MS);
+    };
+    const onSignalAbort = () => {
+        reader.cancel().catch(() => { /* already closed */ });
+    };
+    signal.addEventListener('abort', onSignalAbort, { once: true });
 
     // Append only new text while streaming; format once at finalization.
     const paint = () => {
-        if (queued || !live) return;
+        if (queued || !liveBody) return;
         queued = true;
-        requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
             queued = false;
-            if (!live) return;
-            textNode.appendData(pending);
-            pending = '';
-            scrollChatToEnd();
+            rafId = null;
+            if (!liveBody || myGen !== conversationGen) return;
+            if (pending) {
+                textNode.appendData(pending);
+                pending = '';
+                maybeScrollToLatest(false);
+            }
         });
     };
 
+    const parser = createSSEParser(evt => {
+        if (evt.type === 'done') return;
+        if (evt.event === 'error') {
+            throw new Error(evt.data || t('chat.apiError'));
+        }
+        if (evt.event !== 'message') return;
+
+        let json;
+        try {
+            json = JSON.parse(evt.data);
+        } catch {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (!json || typeof json !== 'object') {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        if (json.error) {
+            throw new Error(extractErrorMessage(json, t('chat.apiError')));
+        }
+        if (json.choices !== undefined && !Array.isArray(json.choices)) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+
+        const choice = Array.isArray(json.choices) ? json.choices[0] : undefined;
+        if (choice !== undefined && (choice === null || typeof choice !== 'object')) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        const deltaObj = choice ? choice.delta : undefined;
+        if (deltaObj !== undefined && (deltaObj === null || typeof deltaObj !== 'object')) {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+        // Absent or null content is a metadata-only chunk: OpenRouter's role-only
+        // opening chunk sends {"role":"assistant","content":null}.
+        if (!deltaObj || deltaObj.content === undefined || deltaObj.content === null) {
+            return;
+        }
+        if (typeof deltaObj.content !== 'string') {
+            invalidPayload = true;
+            throw new Error(t('chat.invalidReply'));
+        }
+
+        const delta = deltaObj.content;
+        if (!delta) return;
+
+        // Swap the thinking dots for a real bubble on the first token.
+        if (!liveBody) {
+            typing.remove();
+            msgEl = createMessageElement('assistant', '', { streaming: true });
+            chatMessagesEl.appendChild(msgEl);
+            liveBody = msgEl.querySelector('.msg-body');
+            textNode = liveBody.appendChild(document.createTextNode(''));
+            maybeScrollToLatest(false);
+        }
+        text += delta;
+        pending += delta;
+        paint();
+    });
+
     try {
+        armIdle();
         for (;;) {
             const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-
-            // SSE frames are blank-line separated; keep the partial tail back.
-            const frames = buffer.split('\n\n');
-            buffer = frames.pop();
-
-            for (const frame of frames) {
-                for (const line of frame.split('\n')) {
-                    if (!line.startsWith('data:')) continue;
-                    const payload = line.slice(5).trim();
-                    if (!payload || payload === '[DONE]') continue;
-
-                    let json;
-                    try { json = JSON.parse(payload); } catch (err) { continue; }
-                    if (json.error) throw new Error(json.error.message || 'Error en la API');
-
-                    const delta = json.choices?.[0]?.delta?.content;
-                    if (!delta) continue;
-
-                    // Swap the thinking dots for a real bubble on the first token.
-                    if (!live) {
-                        typing.remove();
-                        live = addMessage('assistant', '').querySelector('.msg-body');
-                        live.classList.add('streaming');
-                        textNode = live.appendChild(document.createTextNode(''));
-                    }
-                    text += delta;
-                    pending += delta;
-                    paint();
-                }
+            if (myGen !== conversationGen) {
+                return { status: 'aborted', text: '', msgEl: null };
             }
+            if (done) break;
+            armIdle();
+            parser.feed(decoder.decode(value, { stream: true }));
+            if (parser.isCompleted()) break;
         }
+        clearIdle();
+        if (!parser.isCompleted()) {
+            const tail = decoder.decode();
+            if (tail) parser.feed(tail);
+        }
+    } catch (err) {
+        streamError = err;
     } finally {
-        reader.cancel().catch(() => { /* already closed */ });
-        typing.remove();
-        text = text.trim();
-        if (live) {
-            live.classList.remove('streaming');
-            live.innerHTML = renderMarkdown(text || t('chat.empty'));
-            live = null; // Ignore any queued frame after finalization.
-            scrollChatToEnd();
+        clearIdle();
+        signal.removeEventListener('abort', onSignalAbort);
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
         }
+        reader.cancel().catch(() => { /* already closed */ });
+        try { reader.releaseLock(); } catch { /* ignore */ }
+        typing.remove();
     }
-    if (!textNode) addMessage('assistant', t('chat.empty'));
-    return text;
+
+    if (myGen !== conversationGen) {
+        return { status: 'aborted', text: '', msgEl: null };
+    }
+
+    const summary = parser.finish();
+    const trimmedText = text.trim();
+    const abortReason = getAbortReason();
+
+    if (!streamError && summary.completed && !abortReason) {
+        if (liveBody) {
+            liveBody.classList.remove('streaming');
+            liveBody.innerHTML = renderMarkdown(trimmedText || t('chat.empty'));
+            msgEl.removeAttribute('aria-busy');
+            msgEl.removeAttribute('aria-live');
+            liveBody = null;
+            maybeScrollToLatest(false);
+        } else {
+            msgEl = addMessage('assistant', t('chat.empty'));
+        }
+        return { status: 'complete', text: trimmedText, msgEl };
+    }
+
+    let reason;
+    if (abortReason === 'idle-timeout') {
+        reason = t('chat.streamTimeout');
+    } else if (abortReason === 'total-timeout') {
+        reason = t('chat.timeout');
+    } else if (streamError && streamError.name !== 'AbortError' && streamError.message) {
+        reason = streamError.message;
+    } else {
+        reason = t('chat.interrupted');
+    }
+
+    if (liveBody) {
+        liveBody.classList.remove('streaming');
+        liveBody.innerHTML = renderMarkdown(trimmedText);
+        const noteEl = document.createElement('p');
+        noteEl.className = 'msg-note';
+        noteEl.textContent = reason;
+        liveBody.appendChild(noteEl);
+        msgEl.classList.add('is-interrupted');
+        msgEl.removeAttribute('aria-busy');
+        msgEl.removeAttribute('aria-live');
+        liveBody = null;
+        maybeScrollToLatest(false);
+        return { status: 'interrupted', text: trimmedText, reason, msgEl };
+    }
+
+    if ((streamError || abortReason) && !invalidPayload) {
+        throw new Error(reason);
+    }
+    return { status: 'interrupted', text: '', reason, msgEl: null };
 }
 
-function addMessage(role, content) {
+function createMessageElement(role, content, options = {}) {
+    const { streaming = false, interrupted = false, note = '', plainText = false } = options;
     const div = document.createElement('div');
-    div.className = `message ${role}`;
+    div.className = `message ${role}${interrupted ? ' is-interrupted' : ''}`;
+    if (streaming) {
+        div.setAttribute('aria-live', 'off');
+        div.setAttribute('aria-busy', 'true');
+    }
     const avatar = role === 'user' ? '/' : 'CF';
     const label = role === 'user' ? t('chat.you') : t('chat.assistant');
     div.innerHTML = `
         <div class="message-header">
             <div class="msg-avatar" aria-hidden="true">${avatar}</div>
-            <span class="msg-label">${label}</span>
+            <span class="msg-label"></span>
         </div>
-        <div class="msg-body">${role === 'user' ? escapeHtml(content) : (content ? renderMarkdown(content) : '')}</div>
+        <div class="msg-body${streaming ? ' streaming' : ''}"></div>
     `;
+    div.querySelector('.msg-label').textContent = label;
+    const body = div.querySelector('.msg-body');
+    if (content) {
+        body.innerHTML = (role === 'user' || plainText) ? escapeHtml(content) : renderMarkdown(content);
+    }
+    if (note) {
+        const noteEl = document.createElement('p');
+        noteEl.className = 'msg-note';
+        noteEl.textContent = note;
+        body.appendChild(noteEl);
+    }
+    return div;
+}
+
+function addMessage(role, content, options = {}) {
+    const { forceScroll = false, ...rest } = options;
+    const div = createMessageElement(role, content, rest);
     chatMessagesEl.appendChild(div);
-    scrollChatToEnd();
+    maybeScrollToLatest(forceScroll);
     return div;
 }
 
@@ -1372,11 +2261,15 @@ function renderMarkdown(text) {
 // mouse; the palette just makes it one keystroke away.
 const cmdk = document.getElementById('cmdk');
 const cmdkInput = document.getElementById('cmdkInput');
+const cmdkClose = document.getElementById('cmdkClose');
 const cmdkList = document.getElementById('cmdkList');
 const cmdkTrigger = document.getElementById('cmdkTrigger');
+const supportsNativeDialog = typeof cmdk.showModal === 'function';
 let cmdkIndex = 0;
 let cmdkMatches = [];
 let cmdkReturnFocus = null;
+let cmdkPointerDownInside = false;
+let cmdkFallbackInertTargets = [];
 
 const CMDK_ICONS = {
     section: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>',
@@ -1388,13 +2281,23 @@ const CMDK_ICONS = {
     mail: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>'
 };
 
+function isCmdkOpen() {
+    return supportsNativeDialog ? cmdk.open : cmdk.hasAttribute('open');
+}
+
+function syncCmdkLabels() {
+    cmdkList.setAttribute('aria-label', t('cmd.results'));
+    cmdkClose.setAttribute('aria-label', t('cmd.closeBtn'));
+}
+
 function goTo(hash) {
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    navigateToSection(hash);
 }
 
 function askAssistant(question) {
     goTo('#chat');
+    if (isSending) return;
+    kickChatDeps();
     userInputEl.value = question;
     sendMessage();
 }
@@ -1405,23 +2308,27 @@ function buildCommands() {
         ['nav.skills', '#skills'], ['nav.exp', '#experience'],
         ['nav.projects', '#projects'], ['nav.contact', '#contact']
     ].map(([key, hash]) => ({
-        group: t('cmd.gNav'), icon: 'section', label: t(key), run: () => goTo(hash)
+        group: t('cmd.gNav'), icon: 'section', label: t(key), movesFocus: true,
+        run: () => goTo(hash)
     }));
 
     const ask = ['chat.s1', 'chat.s2', 'chat.s3', 'chat.s4'].map(key => ({
-        group: t('cmd.gAsk'), icon: 'ask', label: t(key), run: () => askAssistant(t(key))
+        group: t('cmd.gAsk'), icon: 'ask', label: t(key), movesFocus: true,
+        run: () => askAssistant(t(key))
     }));
 
     const settings = [
         { group: t('cmd.gSet'), icon: 'theme', label: t('cmd.theme'), hint: 'theme',
-          run: () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark') },
+          run: () => withViewTransition(() => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark')) },
+        { group: t('cmd.gSet'), icon: 'theme', label: t('cmd.themeSystem'), hint: t('cmd.themeSystemHint'),
+          run: () => withViewTransition(() => applyTheme(null)) },
         { group: t('cmd.gSet'), icon: 'lang', label: t('cmd.lang'), hint: t('nav.langShort'),
-          run: () => applyLang(lang === 'en' ? 'es' : 'en') }
+          run: () => document.getElementById('langToggle').click() }
     ];
 
     const links = [
         { group: t('cmd.gLinks'), icon: 'cv', label: t('cmd.cv'),
-          run: () => { const a = document.createElement('a'); a.href = 'assets/cv/Constantino_Ferrucci_CV.pdf'; a.download = ''; a.click(); } },
+          run: () => { const a = document.createElement('a'); a.href = '/assets/cv/Constantino_Ferrucci_CV.pdf'; a.download = ''; a.click(); } },
         { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.github'),
           run: () => window.open('https://github.com/TinoFerrucci', '_blank', 'noopener') },
         { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.linkedin'),
@@ -1434,7 +2341,12 @@ function buildCommands() {
 }
 
 let COMMANDS = buildCommands();
-document.addEventListener('langchange', () => { COMMANDS = buildCommands(); if (!cmdk.hidden) renderCmdk(); });
+syncCmdkLabels();
+document.addEventListener('langchange', () => {
+    COMMANDS = buildCommands();
+    syncCmdkLabels();
+    if (isCmdkOpen()) renderCmdk();
+});
 
 function renderCmdk() {
     const q = cmdkInput.value.trim().toLowerCase();
@@ -1445,7 +2357,7 @@ function renderCmdk() {
     if (cmdkIndex >= cmdkMatches.length) cmdkIndex = 0;
 
     if (!cmdkMatches.length) {
-        cmdkList.innerHTML = `<li class="cmdk-empty">${t('cmd.empty')}</li>`;
+        cmdkList.innerHTML = `<li class="cmdk-empty" role="presentation">${t('cmd.empty')}</li>`;
         cmdkInput.removeAttribute('aria-activedescendant');
         return;
     }
@@ -1470,31 +2382,77 @@ function renderCmdk() {
 }
 
 function openCmdk() {
+    if (isCmdkOpen()) return;
+    // Close the mobile drawer first so only one modal owns focus and scroll lock;
+    // restoring focus to #hamburger ensures cmdkReturnFocus stays visible on mobile.
+    if (isMenuOpen()) {
+        setMenu(false, { restoreFocus: true });
+    }
     cmdkReturnFocus = document.activeElement;
-    cmdk.hidden = false;
     cmdkInput.value = '';
     cmdkIndex = 0;
     renderCmdk();
+    if (supportsNativeDialog) {
+        cmdk.showModal();
+    } else {
+        cmdk.classList.add('cmdk-fallback');
+        cmdk.setAttribute('open', '');
+        cmdkFallbackInertTargets = Array.from(document.body.children).filter(el => el !== cmdk && !el.inert);
+        cmdkFallbackInertTargets.forEach(el => { el.inert = true; });
+    }
+    acquireScrollLock('cmdk');
     cmdkInput.focus();
-    document.body.style.overflow = 'hidden';
 }
 
-function closeCmdk() {
-    if (cmdk.hidden) return;
-    cmdk.hidden = true;
-    document.body.style.overflow = '';
-    if (cmdkReturnFocus && cmdkReturnFocus.focus) cmdkReturnFocus.focus();
+function closeCmdk({ restoreFocus = true } = {}) {
+    if (!isCmdkOpen()) return;
+    if (supportsNativeDialog) {
+        cmdk.close();
+    } else {
+        cmdk.removeAttribute('open');
+        cmdk.classList.remove('cmdk-fallback');
+        cmdkFallbackInertTargets.forEach(el => { el.inert = false; });
+        cmdkFallbackInertTargets = [];
+    }
+    releaseScrollLock('cmdk');
+    const returnTarget = cmdkReturnFocus;
+    cmdkReturnFocus = null;
+    if (restoreFocus && returnTarget && typeof returnTarget.focus === 'function' && returnTarget.isConnected) {
+        if (window.getComputedStyle(returnTarget).display !== 'none') {
+            returnTarget.focus();
+        }
+    }
 }
 
 function runCmdk(i) {
     const cmd = cmdkMatches[i];
     if (!cmd) return;
-    closeCmdk();
+    closeCmdk({ restoreFocus: !cmd.movesFocus });
     cmd.run();
 }
 
 cmdkTrigger.addEventListener('click', openCmdk);
-document.getElementById('cmdkBackdrop').addEventListener('click', closeCmdk);
+cmdkClose.addEventListener('click', () => closeCmdk({ restoreFocus: true }));
+cmdk.addEventListener('pointerdown', e => {
+    cmdkPointerDownInside = e.target !== cmdk;
+});
+cmdk.addEventListener('click', e => {
+    const startedInside = cmdkPointerDownInside;
+    cmdkPointerDownInside = false;
+    if (e.target === cmdk && !startedInside) closeCmdk({ restoreFocus: true });
+});
+cmdk.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeCmdk({ restoreFocus: true });
+});
+cmdk.addEventListener('close', () => {
+    releaseScrollLock('cmdk');
+});
+cmdk.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+        trapTabInContainer(e, cmdk);
+    }
+});
 cmdkInput.addEventListener('input', () => { cmdkIndex = 0; renderCmdk(); });
 
 cmdkList.addEventListener('click', e => {
@@ -1505,29 +2463,29 @@ cmdkList.addEventListener('click', e => {
 cmdkInput.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') {
         e.preventDefault();
-        cmdkIndex = (cmdkIndex + 1) % Math.max(cmdkMatches.length, 1);
+        if (!cmdkMatches.length) return;
+        cmdkIndex = (cmdkIndex + 1) % cmdkMatches.length;
         renderCmdk();
     } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        cmdkIndex = (cmdkIndex - 1 + cmdkMatches.length) % Math.max(cmdkMatches.length, 1);
+        if (!cmdkMatches.length) return;
+        cmdkIndex = (cmdkIndex - 1 + cmdkMatches.length) % cmdkMatches.length;
         renderCmdk();
     } else if (e.key === 'Enter') {
         e.preventDefault();
         runCmdk(cmdkIndex);
-    } else if (e.key === 'Tab') {
-        e.preventDefault();   // the palette is the only focusable surface while open
     }
 });
 
 document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        cmdk.hidden ? openCmdk() : closeCmdk();
+        isCmdkOpen() ? closeCmdk({ restoreFocus: true }) : openCmdk();
         return;
     }
-    if (e.key === 'Escape' && !cmdk.hidden) {
+    if (e.key === 'Escape' && isCmdkOpen()) {
         e.preventDefault();
-        closeCmdk();
+        closeCmdk({ restoreFocus: true });
     }
 });
 

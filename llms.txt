@@ -1,11 +1,9 @@
 # Constantino Ferrucci
 
-Senior Generative AI Engineer, contractor at Apple via Tata Consultancy Services
-since May 2026. Based in Montevideo, Uruguay. Open to international roles.
-
-Site: https://constantinoferrucci.com.ar/
-GitHub: https://github.com/TinoFerrucci
-LinkedIn: https://www.linkedin.com/in/constantinoferrucci
+> Senior Generative AI Engineer, contractor at Apple via Tata Consultancy
+> Services since May 2026. Based in Montevideo, Uruguay. Open to international
+> roles: full-time or contract, remote, hybrid or on-site, and open to
+> relocation. LinkedIn is the preferred contact channel.
 
 ## Experience
 
@@ -52,25 +50,36 @@ LinkedIn: https://www.linkedin.com/in/constantinoferrucci
 
 ## Flagship projects
 
-- SynergyX-AI - matches a free-text project brief to people with relevant skills
-  using embeddings, and explains why each person was selected. Python, FastAPI,
-  React, TypeScript, Vite, SQLite. https://github.com/TinoFerrucci/SynergyX-AI
-- Datagentra - five-step agent that generates SQL from a plain-English question,
-  executes it through a read-only guard that blocks INSERT, UPDATE, DELETE and
-  DROP, then summarizes the result and suggests a chart. Runs on OpenAI or local
-  Ollama with Docker Compose. https://github.com/TinoFerrucci/Datagentra
-- fastapi-fastmcp-autogen - serves the same handler as a REST endpoint and an MCP
-  tool in both directions, building Pydantic models dynamically and generating
-  Swagger docs. Python, FastAPI, FastMCP, Pydantic, Uvicorn.
-  https://github.com/TinoFerrucci/fastapi-fastmcp-autogen
-- Dog breed recognition pipeline - three stages (similarity search over pgvector
-  embeddings, supervised classification, object detection) behind async FastAPI
-  202 jobs, scored with NDCG@10, precision, recall and F1. Written for the
-  Computer Vision course at UNR. PyTorch, FastAPI, pgvector, Gradio, Docker.
-  https://github.com/TinoFerrucci/tuia-dog-recognition-app
+- [Datagentra](https://github.com/TinoFerrucci/Datagentra): six-step pipeline
+  that plans a plain-English question, generates SQL, runs it through an
+  application-layer read-only guard that blocks write and schema statements
+  (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more), then summarizes the
+  result and suggests a chart. Queries SQLite, PostgreSQL, MySQL or uploaded
+  CSV and Excel files. LangChain and FastAPI, on OpenAI or local Ollama, with
+  Docker Compose. 87 backend and 15 frontend tests run in GitHub Actions CI.
+  [Case study](https://constantinoferrucci.com.ar/projects/datagentra/).
+- [SynergyX-AI](https://github.com/TinoFerrucci/SynergyX-AI): turns a pool of
+  CVs and a project brief into three explainable team options (Lean, Balanced
+  and Premium) with role assignments and skill gaps. OpenAI structured outputs
+  parse PDF or TXT CVs; embeddings pre-rank candidates in larger pools. FastAPI,
+  SQLModel, SQLite, React 19, Vite, TypeScript, Tailwind CSS 4. 19 backend and
+  8 frontend tests run in GitHub Actions CI.
+- [fastapi-fastmcp-autogen](https://github.com/TinoFerrucci/fastapi-fastmcp-autogen):
+  serves the same handler as a REST endpoint and an MCP tool in both directions,
+  building Pydantic models dynamically and generating Swagger docs. Python,
+  FastAPI, FastMCP, Pydantic, Uvicorn.
+- [Dog breed recognition pipeline](https://github.com/TinoFerrucci/tuia-dog-recognition-app):
+  three stages (similarity search over pgvector embeddings, supervised
+  classification, object detection) behind async FastAPI 202 jobs, scored with
+  NDCG@10, precision, recall and F1. Written for the Computer Vision course at
+  UNR. PyTorch, FastAPI, pgvector, Gradio, Docker.
 
 ## Contact
 
-LinkedIn: https://www.linkedin.com/in/constantinoferrucci
-GitHub: https://github.com/TinoFerrucci
-The site also hosts an AI assistant that answers questions about this background.
+- [Site](https://constantinoferrucci.com.ar/)
+- [CV (PDF)](https://constantinoferrucci.com.ar/assets/cv/Constantino_Ferrucci_CV.pdf)
+- [LinkedIn](https://www.linkedin.com/in/constantinoferrucci)
+- [GitHub](https://github.com/TinoFerrucci)
+
+The site also hosts an AI assistant that answers questions about this
+background.

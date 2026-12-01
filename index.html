@@ -7,6 +7,9 @@
     <meta name="description" content="Constantino Ferrucci, Senior Generative AI Engineer in Montevideo, Uruguay. RAG and agent systems with LangGraph and MCP, AI backends, and Computer Vision teaching at UNR. Projects, experience and an assistant you can ask.">
     <meta name="author" content="Constantino Ferrucci">
     <link rel="canonical" href="https://constantinoferrucci.com.ar/">
+    <link rel="alternate" hreflang="en" href="https://constantinoferrucci.com.ar/">
+    <link rel="alternate" hreflang="es" href="https://constantinoferrucci.com.ar/es/">
+    <link rel="alternate" hreflang="x-default" href="https://constantinoferrucci.com.ar/">
 
     <!-- Theme color per scheme so the mobile browser chrome matches the page -->
     <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
@@ -32,14 +35,37 @@
     <!-- Fonts are self-hosted (assets/fonts), so there is no third-party round
          trip before first paint. Preload only the two faces the hero needs. -->
     <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
     <script>
+    // The English page sends Spanish readers to /es/ before first paint: an
+    // explicit stored choice wins, otherwise the browser language on first visit.
+    // The Spanish page never redirects, so shared /es/ links are respected.
+    (function () {
+        if (document.documentElement.lang !== 'en') return;
+        var pref = null;
+        // Blocked storage cannot remember an explicit "English" choice, so never
+        // guess there: the visible EN/ES link stays the way to switch.
+        try { pref = localStorage.getItem('lang'); } catch (e) { return; }
+        // Arriving from /es/ is an explicit choice of English: never send it back
+        // (this also covers visitors whose storage is blocked).
+        try {
+            var ref = new URL(document.referrer);
+            if (ref.origin === location.origin && ref.pathname.indexOf('/es/') === 0) return;
+        } catch (e) { /* no or invalid referrer */ }
+        if (!pref) pref = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+        if (pref === 'es') location.replace(new URL('es/', location.href).href.replace(/#.*$/, '') + location.hash);
+    })();
     // Applied before first paint: no flash of the wrong theme on reload.
     (function () {
         try {
             var t = localStorage.getItem('theme');
-            if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+            if (t === 'light' || t === 'dark') {
+                document.documentElement.setAttribute('data-theme', t);
+                var c = t === 'light' ? '#f6f5f1' : '#0e0e0c';
+                document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+                    m.setAttribute('content', c);
+                });
+            }
         } catch (e) { /* private mode or storage blocked: fall back to prefers-color-scheme */ }
     })();
     </script>
@@ -49,16 +75,38 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
+      "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": "https://constantinoferrucci.com.ar/#profilepage",
+      "url": "https://constantinoferrucci.com.ar/",
+      "name": "Constantino Ferrucci | Senior GenAI Engineer",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://constantinoferrucci.com.ar/#website" },
+      "mainEntity": { "@id": "https://constantinoferrucci.com.ar/#person" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://constantinoferrucci.com.ar/#website",
+      "url": "https://constantinoferrucci.com.ar/",
+      "name": "Constantino Ferrucci",
+      "inLanguage": ["en", "es"]
+    },
+    {
       "@type": "Person",
+      "@id": "https://constantinoferrucci.com.ar/#person",
       "name": "Constantino Ferrucci",
       "jobTitle": "Senior Generative AI Engineer",
       "url": "https://constantinoferrucci.com.ar/",
+      "image": "https://constantinoferrucci.com.ar/assets/img/profile.jpg",
       "address": { "@type": "PostalAddress", "addressLocality": "Montevideo", "addressCountry": "UY" },
       "email": "mailto:constantinoferrucci@gmail.com",
       "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universidad Nacional de Rosario" },
       "worksFor": { "@type": "Organization", "name": "Tata Consultancy Services" },
       "knowsAbout": ["Generative AI", "Retrieval-Augmented Generation", "Large Language Models", "AI agents", "LangGraph", "Model Context Protocol", "Computer Vision", "NLP", "Python", "FastAPI", "PyTorch"],
       "sameAs": ["https://github.com/TinoFerrucci", "https://www.linkedin.com/in/constantinoferrucci"]
+    }
+      ]
     }
     </script>
     <link rel="stylesheet" href="assets/css/styles.css">
@@ -87,10 +135,10 @@
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             <kbd class="cmdk-key"><span class="cmdk-mod">Ctrl</span>K</kbd>
         </button>
-        <button type="button" class="lang-toggle" id="langToggle" aria-label="Cambiar a espa&ntilde;ol">
+        <a class="lang-toggle" id="langToggle" href="/es/" hreflang="es" lang="es" aria-label="ES &mdash; Cambiar a espa&ntilde;ol" data-i18n-attr="href:nav.langHref;hreflang:nav.langCode;lang:nav.langCode;aria-label:nav.lang">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>
-            <span class="lang-code">ES</span>
-        </button>
+            <span class="lang-code" data-i18n="nav.langShort">ES</span>
+        </a>
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
             <svg class="icon-moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
             <svg class="icon-sun" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.66-6.66l-1.41 1.41M7.75 16.25l-1.41 1.41m12.32 0l-1.41-1.41M7.75 7.75L6.34 6.34M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -112,14 +160,18 @@
                         <div>
                             <div class="hero-identity">
                                 <div class="hero-portrait">
-                                    <img src="assets/img/profile.jpg" alt="Portrait of Constantino Ferrucci" data-i18n-attr="alt:hero.portrait" width="640" height="800" decoding="async">
+                                    <picture>
+                                        <source type="image/avif" srcset="assets/img/profile-96.avif 96w, assets/img/profile-144.avif 144w, assets/img/profile-216.avif 216w" sizes="72px">
+                                        <source type="image/webp" srcset="assets/img/profile-96.webp 96w, assets/img/profile-144.webp 144w, assets/img/profile-216.webp 216w" sizes="72px">
+                                        <img src="assets/img/profile-216.jpg" alt="Portrait of Constantino Ferrucci" data-i18n-attr="alt:hero.portrait" width="216" height="288" decoding="async">
+                                    </picture>
                                 </div>
                                 <div class="hero-heading-group">
                                     <h1 class="hero-name" data-i18n-html="hero.name">Constantino<br>Ferrucci</h1>
                                     <p class="hero-role" data-i18n="hero.title">Senior GenAI Engineer.</p>
                                 </div>
                             </div>
-                            <p class="hero-sub" data-i18n="hero.sub">I build RAG and agent systems, and I teach Computer Vision.</p>
+                            <p class="hero-sub" data-i18n="hero.sub">I build AI assistants that connect language models to documents and APIs. I also teach computer vision at UNR.</p>
                         </div>
 
                         <dl class="hero-facts" aria-label="Current profile summary" data-i18n-attr="aria-label:hero.summary">
@@ -431,11 +483,63 @@
         </header>
 
         <div class="projects-matrix grid-safe">
-            <!-- Project 1: SynergyX-AI -->
-            <article class="project-plate" id="project-synergyx">
+            <!-- Project 1: Datagentra -->
+            <article class="project-plate" id="project-datagentra">
                 <div class="plate-head">
                     <div class="plate-head-left">
                         <span class="fig-label" data-i18n="project.fig_02">FIG 02</span>
+                        <h3 class="plate-title" data-i18n="project.datagentra">Datagentra</h3>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/Datagentra" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="View Datagentra on GitHub" data-i18n-attr="aria-label:project.view_datagentra_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
+                        <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 02: Datagentra architecture</title>
+                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">A six-step pipeline plans the query and generates SQL, which passes an application-layer read-only guard before it runs on SQLite, PostgreSQL, MySQL or uploaded CSV and Excel data, on OpenAI or Ollama with Docker Compose.</desc>
+                        <rect class="svg-box" x="8" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">6-step pipeline</text>
+                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">plan &middot; SQL &middot; retry</text>
+
+                        <path class="svg-wire" d="M158 48 L186 48"/>
+                        <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
+
+                        <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
+                        <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Read-only guard</text>
+                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">blocks writes / DDL</text>
+
+                        <path class="svg-wire-accent" d="M352 48 L380 48"/>
+                        <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
+
+                        <rect class="svg-box" x="382" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQL or files</text>
+                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQLite, Postgres, CSV</text>
+
+                        <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
+                        <rect class="svg-box" x="104" y="108" width="332" height="34"/>
+                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI or Ollama &middot; Docker Compose</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">6-step pipeline <span class="flow-arrow">&rarr;</span> Read-only SQL guard <span class="flow-arrow">&rarr;</span> SQLite, PostgreSQL, MySQL or CSV <span class="flow-arrow">&rarr;</span> summary and chart (OpenAI or Ollama)</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p3lead">Datagentra takes a question in plain English, generates SQL, explains the result, and suggests a chart.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p3a">Six-step pipeline: plan the query, generate SQL, execute with retries, summarize, suggest a chart, and respond</li>
+                        <li data-i18n="pr.p3b">Application-layer read-only guard that blocks write and schema statements (INSERT, UPDATE, DELETE, DROP, CREATE, ALTER and more) before they reach the database</li>
+                        <li data-i18n="pr.p3c">Queries SQLite, PostgreSQL, MySQL or uploaded CSV and Excel files, on OpenAI or locally via Ollama; 87 backend and 15 frontend tests run in GitHub Actions CI</li>
+                    </ul>
+                    <a class="plate-case" href="/projects/datagentra/" data-i18n-attr="href:pr.p3caseHref" data-i18n-html="pr.p3case">Read the case study <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">6-step pipeline &middot; Read-only SQL guard &middot; OpenAI or Ollama</span>
+                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; FastAPI &middot; React &middot; TypeScript &middot; Docker &middot; Ollama &middot; SQLite</span>
+                </div>
+            </article>
+
+            <!-- Project 2: SynergyX-AI -->
+            <article class="project-plate" id="project-synergyx">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_03">FIG 03</span>
                         <h3 class="plate-title" data-i18n="project.synergyx_ai">SynergyX-AI</h3>
                         <span class="plate-flag" data-i18n="pr.new">Latest</span>
                     </div>
@@ -443,7 +547,7 @@
                 </div>
                 <div class="plate-schematic">
                     <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig02Title fig02Desc">
-                        <title id="fig02Title" data-i18n="project.fig_02_synergyx_ai_architecture">FIG 02: SynergyX-AI architecture</title>
+                        <title id="fig02Title" data-i18n="project.fig_02_synergyx_ai_architecture">FIG 03: SynergyX-AI architecture</title>
                         <desc id="fig02Desc" data-i18n="project.brief_and_cv_parsing_feed_semantic_embeddings">Brief and CV parsing feed semantic embeddings matching, routed via FastAPI projects, talent and teams routers to explainable teams and SQLite.</desc>
                         <rect class="svg-box" x="8" y="10" width="136" height="54"/>
                         <text class="svg-label" x="76" y="33" text-anchor="middle" data-i18n="project.brief">Brief</text>
@@ -476,69 +580,18 @@
                     <p class="proj-flow-mobile" data-i18n-html="project.brief_cv_parsing_embeddings_fastapi_api_projects">Brief + CV parsing <span class="flow-arrow">&rarr;</span> Embeddings <span class="flow-arrow">&rarr;</span> FastAPI API (projects / talent / teams) <span class="flow-arrow">&rarr;</span> React + SQLite</p>
                 </div>
                 <div class="plate-body">
-                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI matches a project brief in plain language to people with relevant skills. It recommends roles and identifies missing skills.</p>
+                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI turns a pool of CVs and a project brief into three explainable team options (Lean, Balanced and Premium), with role assignments and skill gaps.</p>
                     <ul class="plate-points">
-                        <li data-i18n="pr.p1a">Embeddings match free-text project briefs to candidate profiles in a talent pool</li>
-                        <li data-i18n="pr.p1b">CV parsing service that turns unstructured r&eacute;sum&eacute;s into structured, comparable skill profiles</li>
-                        <li data-i18n="pr.p1c">Each recommendation explains why the person was selected</li>
-                        <li data-i18n="pr.p1d">FastAPI backend split into projects, talent, and teams routers, paired with a React, TypeScript, and Vite front end</li>
-                        <li data-i18n="pr.p1e">Built for universities, hackathons, and innovation programmes that staff teams by hand</li>
+                        <li data-i18n="pr.p1a">OpenAI structured outputs extract roles, technologies, knowledge areas and seniority from PDF or TXT CVs into SQLite</li>
+                        <li data-i18n="pr.p1b">Embeddings (text-embedding-3-small) pre-rank candidates once the pool passes 15 people, before the model composes the teams</li>
+                        <li data-i18n="pr.p1c">Each team explains its synergy, the role of every member and the skill gaps it leaves</li>
+                        <li data-i18n="pr.p1d">FastAPI and SQLModel backend with projects, talent and teams routers; React 19, Vite, TypeScript and Tailwind CSS 4 front end</li>
+                        <li data-i18n="pr.p1e">Built for universities, hackathons and innovation programmes; 19 backend and 8 frontend tests run in GitHub Actions CI</li>
                     </ul>
                 </div>
                 <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Embeddings matching &middot; Explainable teams &middot; FastAPI + React</span>
-                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite</span>
-                </div>
-            </article>
-
-            <!-- Project 2: Datagentra -->
-            <article class="project-plate" id="project-datagentra">
-                <div class="plate-head">
-                    <div class="plate-head-left">
-                        <span class="fig-label" data-i18n="project.fig_03">FIG 03</span>
-                        <h3 class="plate-title" data-i18n="project.datagentra">Datagentra</h3>
-                    </div>
-                    <a href="https://github.com/TinoFerrucci/Datagentra" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="View Datagentra on GitHub" data-i18n-attr="aria-label:project.view_datagentra_on_github" data-i18n="project.github">GitHub &#8599;</a>
-                </div>
-                <div class="plate-schematic">
-                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
-                        <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 03: Datagentra architecture</title>
-                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">5-step agent generates SQL, passes through a read-only SQL guard blocking INSERT, UPDATE, DELETE and DROP before querying SQLite, running on OpenAI or Ollama with Docker Compose.</desc>
-                        <rect class="svg-box" x="8" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">5-step agent</text>
-                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">SQL &middot; retry &middot; chart</text>
-
-                        <path class="svg-wire" d="M158 48 L186 48"/>
-                        <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
-
-                        <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
-                        <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Read-only guard</text>
-                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">blocks DML / DROP</text>
-
-                        <path class="svg-wire-accent" d="M352 48 L380 48"/>
-                        <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
-
-                        <rect class="svg-box" x="382" y="16" width="150" height="64"/>
-                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQLite</text>
-                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQL, chart, summary</text>
-
-                        <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
-                        <rect class="svg-box" x="104" y="108" width="332" height="34"/>
-                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI or Ollama &middot; Docker Compose</text>
-                    </svg>
-                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">5-step agent <span class="flow-arrow">&rarr;</span> Read-only SQL guard <span class="flow-arrow">&rarr;</span> SQLite <span class="flow-arrow">&rarr;</span> SQL, chart, summary (OpenAI or Ollama)</p>
-                </div>
-                <div class="plate-body">
-                    <p class="plate-lead" data-i18n="pr.p3lead">Datagentra takes a question in plain English, generates SQL, explains the result, and suggests a chart.</p>
-                    <ul class="plate-points">
-                        <li data-i18n="pr.p3a">Five-step agent: generate SQL, execute with retries, summarize, suggest a chart, and serialize</li>
-                        <li data-i18n="pr.p3b">Read-only engine that blocks INSERT, UPDATE, DELETE, and DROP outright</li>
-                        <li data-i18n="pr.p3c">Runs on OpenAI or locally via Ollama with three services orchestrated in Docker Compose</li>
-                    </ul>
-                </div>
-                <div class="plate-foot">
-                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">5-step agent &middot; Read-only SQL guard &middot; OpenAI or Ollama</span>
-                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite</span>
+                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Structured outputs &middot; Explainable teams &middot; FastAPI + React</span>
+                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; SQLModel &middot; OpenAI &middot; React &middot; TypeScript &middot; Vite &middot; Tailwind &middot; SQLite</span>
                 </div>
             </article>
 
@@ -877,8 +930,8 @@
         </div>
     </header>
     <figure class="chat-frame reveal reveal-delay-1" aria-labelledby="chatFigureLabel">
-            <div class="loading-overlay" id="loadingOverlay">
-                <div class="loader"></div>
+            <div class="loading-overlay hidden" id="loadingOverlay" hidden>
+                <div class="loader" aria-hidden="true"></div>
                 <div class="loader-text" data-i18n="chat.loading">Loading models…</div>
             </div>
 
@@ -907,19 +960,35 @@
                         <option value="" data-i18n="chat.modelPrompt">Model…</option>
                     </select>
                 </div>
-                <p class="advanced-hint" id="modelsStatus" role="status"></p>
+                <div class="advanced-status-row">
+                    <p class="advanced-hint" id="modelsStatus" role="status"></p>
+                    <button type="button" class="toolbar-btn retry-btn" id="retryModelsBtn" data-i18n="chat.retry" hidden>Retry</button>
+                </div>
                 <input type="hidden" id="selectedModel" value="">
             </div>
 
-            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation with the assistant" data-i18n-attr="aria-label:chat.log" tabindex="0">
-                <div class="message assistant">
-                    <div class="message-header">
-                        <div class="msg-avatar" aria-hidden="true">CF</div>
-                        <span class="msg-label" data-i18n="chat.assistant">Assistant</span>
+            <div class="chat-log-wrap">
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="off" aria-label="Conversation with the assistant" data-i18n-attr="aria-label:chat.log" tabindex="0">
+                    <div class="message assistant">
+                        <div class="message-header">
+                            <div class="msg-avatar" aria-hidden="true">CF</div>
+                            <span class="msg-label" data-i18n="chat.assistant">Assistant</span>
+                        </div>
+                        <div class="msg-body" data-i18n="chat.greeting">Hi! I’m Constantino’s assistant. What would you like to know about him?</div>
                     </div>
-                    <div class="msg-body" data-i18n="chat.greeting">Hi! I’m Constantino’s assistant. What would you like to know about him?</div>
                 </div>
+                <button type="button" class="chat-jump-btn" id="jumpLatestBtn" hidden>
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                    <span data-i18n="chat.jumpLatest">Jump to latest</span>
+                </button>
+                <div class="visually-hidden" id="chatLiveStatus" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
+
+            <noscript>
+                <p class="chat-noscript" data-i18n-html="chat.noscript">JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.</p>
+            </noscript>
+
+            <p class="chat-notice" id="chatNotice" data-i18n="chat.notice">Messages and chat history are sent through OpenRouter to the selected AI provider. Do not include confidential information. Clearing the chat removes it from this page only.</p>
 
             <div class="chat-suggestions" id="chatSuggestions">
                 <button type="button" class="suggestion" data-i18n="chat.s1">What is he working on at Apple?</button>
@@ -931,7 +1000,7 @@
             <div class="chat-input-area">
                 <div class="chat-input-row">
                     <label class="visually-hidden" for="userInput" data-i18n="chat.inputLabel">Your question</label>
-                    <textarea class="chat-input" id="userInput" rows="1" placeholder="Ask something…" data-i18n-attr="placeholder:chat.placeholder"></textarea>
+                    <textarea class="chat-input" id="userInput" rows="1" maxlength="4000" placeholder="Ask something…" data-i18n-attr="placeholder:chat.placeholder"></textarea>
                     <button type="button" class="send-btn" id="sendBtn" aria-label="Send message" data-i18n-attr="aria-label:chat.send"><span data-i18n="chat.submit">Send</span>
                     </button>
                 </div>
@@ -949,7 +1018,7 @@
 
         <div class="contact-plate grid-safe">
             <div class="contact-copy">
-                <p class="contact-desc" data-i18n="ct.desc">I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering.</p>
+                <p class="contact-desc" data-i18n="ct.desc">I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering: full-time or contract, remote, hybrid or on-site, and open to relocation.</p>
             </div>
             <div class="contact-links">
                 <a href="https://www.linkedin.com/in/constantinoferrucci" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="contact.linkedin">LinkedIn &#8599;</a>
@@ -975,28 +1044,28 @@
     </div>
 </footer>
 
-<div class="cmdk" id="cmdk" hidden>
-    <div class="cmdk-backdrop" id="cmdkBackdrop"></div>
-    <div class="cmdk-panel" role="dialog" aria-modal="true" aria-labelledby="cmdkLabel">
+<dialog class="cmdk" id="cmdk" aria-labelledby="cmdkLabel">
+    <div class="cmdk-panel">
         <h2 class="visually-hidden" id="cmdkLabel" data-i18n="cmd.title">Command palette</h2>
         <div class="cmdk-search">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <label class="visually-hidden" for="cmdkInput" data-i18n="cmd.inputLabel">Search commands</label>
             <input type="text" id="cmdkInput" autocomplete="off" spellcheck="false"
                    role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-autocomplete="list"
                    placeholder="Jump to a section, ask a question, change the theme…"
                    data-i18n-attr="placeholder:cmd.placeholder">
-            <kbd class="cmdk-esc">ESC</kbd>
+            <button type="button" class="cmdk-esc" id="cmdkClose" aria-label="Close command palette" data-i18n-attr="aria-label:cmd.closeBtn"><span data-i18n="cmd.closeAction">Close</span></button>
         </div>
-        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></ul>
+        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results" data-i18n-attr="aria-label:cmd.results"></ul>
         <div class="cmdk-foot">
             <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmd.nav">navigate</span></span>
             <span><kbd>&crarr;</kbd> <span data-i18n="cmd.run">run</span></span>
             <span><kbd>esc</kbd> <span data-i18n="cmd.close">close</span></span>
         </div>
     </div>
-</div>
+</dialog>
 
-<button type="button" class="to-top" id="toTop" aria-label="Back to top">
+<button type="button" class="to-top" id="toTop" aria-label="Back to top" data-i18n-attr="aria-label:a11y.top">
     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
 </button>
 
