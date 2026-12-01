@@ -261,7 +261,14 @@ const I18N = {
 
         'nav.home': 'Home', 'nav.chat': 'Assistant', 'nav.about': 'About', 'nav.skills': 'Stack',
         'nav.exp': 'Experience', 'nav.projects': 'Projects', 'nav.contact': 'Contact',
+        'meta.title': 'Constantino Ferrucci | Senior GenAI Engineer',
+        'meta.description': 'Constantino Ferrucci, Senior Generative AI Engineer in Montevideo, Uruguay. RAG and agent systems with LangGraph and MCP, AI backends, and Computer Vision teaching at UNR. Projects, experience and an assistant you can ask.',
+        'meta.og_description': 'Senior Generative AI Engineer in Montevideo. RAG and agent systems with LangGraph and MCP, the backends behind them, and Computer Vision teaching at UNR.',
+        'meta.twitter_description': 'Senior Generative AI Engineer. RAG and agent systems with LangGraph and MCP, AI backends, Computer Vision at UNR.',
+        'meta.og_image_alt': 'Constantino Ferrucci — Senior Generative AI Engineer, Montevideo, Uruguay',
         'nav.lang': 'ES — Cambiar a español', 'nav.langShort': 'ES',
+        'nav.langHref': '/es/', 'nav.langCode': 'es',
+        'chat.noscript': 'JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.',
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
         'hero.tag': 'Open to international opportunities',
@@ -665,7 +672,14 @@ const I18N = {
 
         'nav.home': 'Inicio', 'nav.chat': 'Asistente', 'nav.about': 'Sobre mí', 'nav.skills': 'Tecnologías',
         'nav.exp': 'Experiencia', 'nav.projects': 'Proyectos', 'nav.contact': 'Contacto',
+        'meta.title': 'Constantino Ferrucci | Ingeniero sénior de IA generativa',
+        'meta.description': 'Constantino Ferrucci, ingeniero sénior de IA generativa en Montevideo, Uruguay. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y docencia de visión por computadora en la UNR. Proyectos, experiencia y un asistente al que le podés preguntar.',
+        'meta.og_description': 'Ingeniero sénior de IA generativa en Montevideo. Sistemas RAG y de agentes con LangGraph y MCP, los backends que los sostienen y docencia de visión por computadora en la UNR.',
+        'meta.twitter_description': 'Ingeniero sénior de IA generativa. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y visión por computadora en la UNR.',
+        'meta.og_image_alt': 'Constantino Ferrucci — Ingeniero sénior de IA generativa, Montevideo, Uruguay',
         'nav.lang': 'EN — Switch to English', 'nav.langShort': 'EN',
+        'nav.langHref': '/', 'nav.langCode': 'en',
+        'chat.noscript': 'Se necesita JavaScript para usar el asistente interactivo. Podés contactar a Constantino directamente desde la <a href="#contact">sección de contacto</a>.',
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
         'hero.tag': 'Abierto a oportunidades internacionales',
@@ -834,7 +848,6 @@ function t(key) {
 function applyLang(next, translateContent = true) {
     lang = (next === 'es') ? 'es' : 'en';
     document.documentElement.setAttribute('lang', lang);
-    try { localStorage.setItem('lang', lang); } catch (e) { /* storage blocked */ }
 
     if (translateContent) {
         document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -860,19 +873,26 @@ function applyLang(next, translateContent = true) {
     document.dispatchEvent(new CustomEvent('langchange'));
 }
 
-let storedLang = null;
-try { storedLang = localStorage.getItem('lang'); } catch (e) { /* storage blocked */ }
-if (!storedLang) {
-    // First visit: honour the browser, but default to English for recruiters abroad
-    storedLang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
-}
+// Each language has its own URL (/ and /es/, pre-rendered by scripts/build-es.mjs),
+// so the page's own lang decides the content. The head script handles the
+// redirect from / for Spanish readers; the toggle stores the explicit choice
+// and navigates to the other URL, keeping the current section.
+const pageLang = document.documentElement.lang === 'es' ? 'es' : 'en';
 
-document.getElementById('langToggle').addEventListener('click', () => {
-    const next = lang === 'en' ? 'es' : 'en';
-    withViewTransition(() => applyLang(next));
+// The toggle is a plain link to the other URL (works without JS); with JS it
+// also stores the explicit choice and keeps the current section.
+document.getElementById('langToggle').addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+    e.preventDefault();
+    const next = pageLang === 'en' ? 'es' : 'en';
+    try { localStorage.setItem('lang', next); } catch (err) { /* storage blocked */ }
+    const url = new URL(e.currentTarget.getAttribute('href'), location.href);
+    url.hash = location.hash;
+    location.assign(url.href);
 });
 
-applyLang(storedLang, storedLang === 'es' || document.documentElement.lang !== 'en');
+// Content is already in the page language; only refresh dynamic labels.
+applyLang(pageLang, false);
 
 // ==================== THEME ====================
 // Three states: explicit "light", explicit "dark", or unset = follow the OS.
@@ -2281,12 +2301,12 @@ function buildCommands() {
         { group: t('cmd.gSet'), icon: 'theme', label: t('cmd.themeSystem'), hint: t('cmd.themeSystemHint'),
           run: () => withViewTransition(() => applyTheme(null)) },
         { group: t('cmd.gSet'), icon: 'lang', label: t('cmd.lang'), hint: t('nav.langShort'),
-          run: () => withViewTransition(() => applyLang(lang === 'en' ? 'es' : 'en')) }
+          run: () => document.getElementById('langToggle').click() }
     ];
 
     const links = [
         { group: t('cmd.gLinks'), icon: 'cv', label: t('cmd.cv'),
-          run: () => { const a = document.createElement('a'); a.href = 'assets/cv/Constantino_Ferrucci_CV.pdf'; a.download = ''; a.click(); } },
+          run: () => { const a = document.createElement('a'); a.href = '/assets/cv/Constantino_Ferrucci_CV.pdf'; a.download = ''; a.click(); } },
         { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.github'),
           run: () => window.open('https://github.com/TinoFerrucci', '_blank', 'noopener') },
         { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.linkedin'),

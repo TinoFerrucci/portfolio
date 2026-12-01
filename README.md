@@ -10,15 +10,17 @@ Live: <https://constantinoferrucci.com.ar/>
 
 ```
 .
-├── index.html                 Page markup (must stay at the repo root)
+├── index.html                 English page markup (must stay at the repo root)
+├── es/index.html              Spanish page, generated: do not edit by hand
+├── scripts/build-es.mjs       Generates es/index.html and sitemap.xml
 ├── CNAME                      Custom domain for GitHub Pages
 ├── 404.html                   Standalone not-found page (inline styles only)
-├── sitemap.xml / robots.txt   SEO: single URL + sitemap pointer
+├── sitemap.xml / robots.txt   SEO: EN + ES URLs with hreflang, sitemap pointer
 ├── llms.txt                   Plain-text profile for LLM consumers
 ├── assets/
 │   ├── css/styles.css         All styles: theme tokens, layout, components
 │   ├── js/app.js              i18n (ES table), theme, chat client, animations
-│   ├── img/profile.jpg        Portrait used in the hero
+│   ├── img/profile-*.avif|webp|jpg  Responsive hero portrait (profile.jpg: original)
 │   ├── fonts/                 Self-hosted variable fonts (latin subset)
 │   ├── cv/                    Downloadable CV
 │   └── og/                    Social preview image + the page that renders it
@@ -44,9 +46,14 @@ Projects are four schematics — SynergyX-AI, Datagentra,
 fastapi-fastmcp-autogen and the dog breed recognition pipeline — followed by
 an archive strip of other repositories.
 
-All body copy is bilingual. English is in the HTML; every translatable node
-carries a `data-i18n` key, and Spanish lives in the `ES` table in `app.js`,
-applied at runtime by the EN/ES toggle. The in-page assistant talks to the
+All body copy is bilingual, and each language has its own URL: `/` (English)
+and `/es/` (Spanish) with reciprocal `hreflang` links. English is in
+`index.html`; every translatable node carries a `data-i18n` key, and Spanish
+lives in the `ES` table in `app.js`. `scripts/build-es.mjs` pre-renders that
+table into `es/index.html` (head metadata comes from the `meta.*` keys). The
+EN/ES toggle stores the choice and navigates to the other URL; the English
+page sends readers who chose Spanish (or whose browser is Spanish on a first
+visit) to `/es/` before first paint. The in-page assistant talks to the
 Cloudflare Worker (`/models` and `/chat`), streams responses, and falls back
 to buffered JSON when streaming is unavailable.
 
@@ -58,8 +65,17 @@ No build step and no dependencies — plain HTML, CSS and JS:
 python -m http.server 8000
 ```
 
-Then visit <http://localhost:8000>. The page stays readable in English
-with JavaScript disabled; Spanish strings apply at runtime from `app.js`.
+Then visit <http://localhost:8000>. Both pages stay readable with
+JavaScript disabled.
+
+After changing `index.html` or the `ES` table in `app.js`, regenerate the
+Spanish page and commit it with the change (Node 18+, no dependencies):
+
+```bash
+node scripts/build-es.mjs
+```
+
+It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
 
 ## Conventions
 

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Constantino Ferrucci | Ingeniero sénior de IA generativa</title>
+    <meta name="description" content="Constantino Ferrucci, ingeniero sénior de IA generativa en Montevideo, Uruguay. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y docencia de visión por computadora en la UNR. Proyectos, experiencia y un asistente al que le podés preguntar.">
+    <meta name="author" content="Constantino Ferrucci">
+    <link rel="canonical" href="https://constantinoferrucci.com.ar/es/">
+    <link rel="alternate" hreflang="en" href="https://constantinoferrucci.com.ar/">
+    <link rel="alternate" hreflang="es" href="https://constantinoferrucci.com.ar/es/">
+    <link rel="alternate" hreflang="x-default" href="https://constantinoferrucci.com.ar/">
+
+    <!-- Theme color per scheme so the mobile browser chrome matches the page -->
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e0e0c" media="(prefers-color-scheme: dark)">
+
+    <!-- Social sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://constantinoferrucci.com.ar/es/">
+    <meta property="og:title" content="Constantino Ferrucci | Ingeniero sénior de IA generativa">
+    <meta property="og:description" content="Ingeniero sénior de IA generativa en Montevideo. Sistemas RAG y de agentes con LangGraph y MCP, los backends que los sostienen y docencia de visión por computadora en la UNR.">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Constantino Ferrucci | Ingeniero sénior de IA generativa">
+    <meta name="twitter:description" content="Ingeniero sénior de IA generativa. Sistemas RAG y de agentes con LangGraph y MCP, backends de IA y visión por computadora en la UNR.">
+    <meta property="og:image" content="https://constantinoferrucci.com.ar/assets/og/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Constantino Ferrucci — Ingeniero sénior de IA generativa, Montevideo, Uruguay">
+    <meta name="twitter:image" content="https://constantinoferrucci.com.ar/assets/og/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+    <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+    <!-- Fonts are self-hosted (assets/fonts), so there is no third-party round
+         trip before first paint. Preload only the two faces the hero needs. -->
+    <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+    // The English page sends Spanish readers to /es/ before first paint: an
+    // explicit stored choice wins, otherwise the browser language on first visit.
+    // The Spanish page never redirects, so shared /es/ links are respected.
+    (function () {
+        if (document.documentElement.lang !== 'en') return;
+        var pref = null;
+        // Blocked storage cannot remember an explicit "English" choice, so never
+        // guess there: the visible EN/ES link stays the way to switch.
+        try { pref = localStorage.getItem('lang'); } catch (e) { return; }
+        // Arriving from /es/ is an explicit choice of English: never send it back
+        // (this also covers visitors whose storage is blocked).
+        try {
+            var ref = new URL(document.referrer);
+            if (ref.origin === location.origin && ref.pathname.indexOf('/es/') === 0) return;
+        } catch (e) { /* no or invalid referrer */ }
+        if (!pref) pref = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+        if (pref === 'es') location.replace(new URL('es/', location.href).href.replace(/#.*$/, '') + location.hash);
+    })();
+    // Applied before first paint: no flash of the wrong theme on reload.
+    (function () {
+        try {
+            var t = localStorage.getItem('theme');
+            if (t === 'light' || t === 'dark') {
+                document.documentElement.setAttribute('data-theme', t);
+                var c = t === 'light' ? '#f6f5f1' : '#0e0e0c';
+                document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+                    m.setAttribute('content', c);
+                });
+            }
+        } catch (e) { /* private mode or storage blocked: fall back to prefers-color-scheme */ }
+    })();
+    </script>
+    <!-- Chat markdown deps (marked + DOMPurify) load lazily on first chat
+         intent via ensureChatDeps() in app.js, so first paint ships no
+         third-party JS. -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": "https://constantinoferrucci.com.ar/es/#profilepage",
+      "url": "https://constantinoferrucci.com.ar/es/",
+      "name": "Constantino Ferrucci | Ingeniero sénior de IA generativa",
+      "inLanguage": "es",
+      "isPartOf": {
+        "@id": "https://constantinoferrucci.com.ar/#website"
+      },
+      "mainEntity": {
+        "@id": "https://constantinoferrucci.com.ar/#person"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://constantinoferrucci.com.ar/#website",
+      "url": "https://constantinoferrucci.com.ar/",
+      "name": "Constantino Ferrucci",
+      "inLanguage": [
+        "en",
+        "es"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://constantinoferrucci.com.ar/#person",
+      "name": "Constantino Ferrucci",
+      "jobTitle": "Senior Generative AI Engineer",
+      "url": "https://constantinoferrucci.com.ar/",
+      "image": "https://constantinoferrucci.com.ar/assets/img/profile.jpg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Montevideo",
+        "addressCountry": "UY"
+      },
+      "email": "mailto:constantinoferrucci@gmail.com",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "Universidad Nacional de Rosario"
+      },
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Tata Consultancy Services"
+      },
+      "knowsAbout": [
+        "Generative AI",
+        "Retrieval-Augmented Generation",
+        "Large Language Models",
+        "AI agents",
+        "LangGraph",
+        "Model Context Protocol",
+        "Computer Vision",
+        "NLP",
+        "Python",
+        "FastAPI",
+        "PyTorch"
+      ],
+      "sameAs": [
+        "https://github.com/TinoFerrucci",
+        "https://www.linkedin.com/in/constantinoferrucci"
+      ]
+    }
+  ]
+}
+</script>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<a href="#main" class="skip-link" data-i18n="a11y.skip">Saltar al contenido</a>
+
+<div class="nav-backdrop" id="navBackdrop"></div>
+
+<nav class="nav" id="nav" aria-label="Navegación principal" data-i18n-attr="aria-label:a11y.nav">
+    <div class="wrap topbar-inner">
+    <a href="#hero" class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 3H3V29H29V26H6V6H22V3Z"/><rect x="25" y="3" width="4" height="4" fill="var(--accent)"/><path fill="currentColor" d="M10 10H25V13H13V16H21V19H13V23H10V10Z"/></svg><span>CF<span class="brand-sub">.dev</span></span></a>
+    <div class="nav-links" id="navLinks">
+        <a href="#about" class="nav-link" data-i18n="nav.about">Sobre mí</a>
+        <a href="#projects" class="nav-link" data-i18n="nav.projects">Proyectos</a>
+        <a href="#experience" class="nav-link" data-i18n="nav.exp">Experiencia</a>
+        <a href="#skills" class="nav-link" data-i18n="nav.skills">Tecnologías</a>
+        <a href="#chat" class="nav-link" data-i18n="nav.chat">Asistente</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contacto</a>
+    </div>
+    <div class="nav-actions">
+        <button type="button" class="cmdk-trigger" id="cmdkTrigger" aria-label="Abrir la paleta de comandos" data-i18n-attr="aria-label:cmd.open">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <kbd class="cmdk-key"><span class="cmdk-mod">Ctrl</span>K</kbd>
+        </button>
+        <a class="lang-toggle" id="langToggle" href="/" hreflang="en" lang="en" aria-label="EN — Switch to English" data-i18n-attr="href:nav.langHref;hreflang:nav.langCode;lang:nav.langCode;aria-label:nav.lang">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>
+            <span class="lang-code" data-i18n="nav.langShort">EN</span>
+        </a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <svg class="icon-moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+            <svg class="icon-sun" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.66-6.66l-1.41 1.41M7.75 16.25l-1.41 1.41m12.32 0l-1.41-1.41M7.75 7.75L6.34 6.34M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button type="button" class="nav-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+    </div>
+</nav>
+
+<main id="main">
+
+<div class="hero-band">
+        <section class="hero wrap" id="hero">
+            <div class="hero-frame">
+                <div class="hero-split grid-safe">
+                    <div class="hero-copy">
+                        <div>
+                            <div class="hero-identity">
+                                <div class="hero-portrait">
+                                    <picture>
+                                        <source type="image/avif" srcset="../assets/img/profile-96.avif 96w, ../assets/img/profile-144.avif 144w, ../assets/img/profile-216.avif 216w" sizes="72px">
+                                        <source type="image/webp" srcset="../assets/img/profile-96.webp 96w, ../assets/img/profile-144.webp 144w, ../assets/img/profile-216.webp 216w" sizes="72px">
+                                        <img src="../assets/img/profile-216.jpg" alt="Retrato de Constantino Ferrucci" data-i18n-attr="alt:hero.portrait" width="216" height="288" decoding="async">
+                                    </picture>
+                                </div>
+                                <div class="hero-heading-group">
+                                    <h1 class="hero-name" data-i18n-html="hero.name">Constantino<br>Ferrucci</h1>
+                                    <p class="hero-role" data-i18n="hero.title">Ingeniero sénior de IA generativa.</p>
+                                </div>
+                            </div>
+                            <p class="hero-sub" data-i18n="hero.sub">Desarrollo sistemas RAG y sistemas de agentes, y enseño visión por computadora.</p>
+                        </div>
+
+                        <dl class="hero-facts" aria-label="Perfil actual" data-i18n-attr="aria-label:hero.summary">
+                            <div class="hero-fact">
+                                <dt data-i18n="hero.nowLabel">Actualmente</dt>
+                                <dd data-i18n-html="hero.now">Apple <span>contratista a través de TCS</span></dd>
+                            </div>
+                            <div class="hero-fact">
+                                <dt data-i18n="hero.teachLabel">Docencia</dt>
+                                <dd data-i18n-html="hero.teach">UNR <span>Visión por computadora</span></dd>
+                            </div>
+                            <div class="hero-fact">
+                                <dt data-i18n="hero.baseLabel">Residencia</dt>
+                                <dd data-i18n-html="hero.base">Montevideo <span>Uruguay</span></dd>
+                            </div>
+                            <div class="hero-fact">
+                                <dt data-i18n="hero.statusLabel">Disponibilidad</dt>
+                                <dd data-i18n-html="hero.status"><span class="status-inline"><span class="status-dot" aria-hidden="true"></span>Disponible para puestos internacionales</span></dd>
+                            </div>
+                        </dl>
+
+                        <div class="hero-actions">
+                            <a href="#projects" class="btn btn-primary" data-i18n="hero.projects">Ver proyectos</a>
+                            <a href="../assets/cv/Constantino_Ferrucci_CV.pdf" class="btn btn-secondary" download data-i18n="hero.ctaCv">Descargar CV</a>
+                            <a href="#chat" class="hero-text-link" data-i18n="hero.ctaChat">Preguntar a mi asistente</a>
+                        </div>
+                    </div>
+
+                    <figure class="hero-diagram">
+                        <div class="diagram-bar">
+                            <span class="fig-label" data-i18n="fig.label">FIG 01 &middot; ARQUITECTURA DE REFERENCIA DE AGENTES</span>
+                        </div>
+
+                        <!-- Desktop / Tablet Inline 1px-stroke Reference Agent Architecture Blueprint -->
+                        <svg class="rag-svg rag-svg-wide" viewBox="0 0 580 412" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                            <title data-i18n="fig.wide">FIG 01: Arquitectura de referencia de agentes</title>
+                            <desc data-i18n="fig.wideDesc">01 Supervisor (LangGraph) reparte las tareas entre 02a Agente RAG, 02b Agente de datos y 02c Agente de APIs mediante A2A. Los agentes intercambian llamadas con la capa MCP y envían los borradores a AutoGen para su revisión antes de la 03 Respuesta. Las trazas de OpenTelemetry y las evaluaciones orientan las decisiones de enrutamiento.</desc>
+                            <rect x="0.5" y="0.5" width="579" height="411" fill="none" stroke="var(--line)" stroke-width="1"/>
+
+                            <!-- 01 Supervisor fan-out -> 02a, 02b, 02c -->
+                            <path class="svg-wire-accent bp-draw bp-draw-d2" d="M382 82 L382 94 L100 94 L100 104"/>
+                            <path class="svg-wire bp-draw bp-draw-d2" d="M284 94 L284 104"/>
+                            <path class="svg-wire bp-draw bp-draw-d2" d="M382 94 L464 94 L464 104"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n3" points="100,104 96,97 104,97"/>
+                            <polygon class="svg-arrow bp-node bp-n3" points="284,104 280,97 288,97"/>
+                            <polygon class="svg-arrow bp-node bp-n3" points="464,104 460,97 468,97"/>
+
+                            <!-- Between-agent A2A bidirectional connectors -->
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M124 188 L124 207 L156 207"/>
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M444 188 L444 207 L412 207"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="124,188 120,195 128,195"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="444,188 440,195 448,195"/>
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M242 188 L242 196"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="242,188 238,195 246,195"/>
+
+                            <!-- Bidirectional agent <-> MCP tool layer wires -->
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M78 190 L78 234"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="78,188 74,195 82,195"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="78,236 74,229 82,229"/>
+
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M312 190 L312 196"/>
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M312 218 L312 234"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="312,188 308,195 316,195"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="312,236 308,229 316,229"/>
+
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M498 190 L498 234"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="498,188 494,195 502,195"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="498,236 494,229 502,229"/>
+
+                            <!-- Agents row -> AutoGen review loop (active draft path bypassing MCP tool layer) -->
+                            <path class="svg-wire-accent bp-draw bp-draw-d4" d="M26 188 L26 314"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n5" points="26,316 22,309 30,309"/>
+
+                            <!-- AutoGen review loop -> 03 Answer (active path) -->
+                            <path class="svg-wire-accent bp-draw bp-draw-d5" d="M286 356 L316 356"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n6" points="316,356 309,352 309,360"/>
+
+                            <!-- Dashed vermilion feedback loop: 03 Answer -> 01 Supervisor -->
+                            <path class="svg-wire-loop bp-loop-draw" d="M548 356 L566 356 L566 47 L550 47"/>
+                            <polygon class="svg-arrow-accent bp-loop-draw" points="550,47 557,43 557,51"/>
+
+                            <!-- 01 Supervisor (LangGraph) — key node -->
+                            <g class="bp-node bp-n2">
+                                <rect class="svg-box-accent" x="12" y="12" width="536" height="70"/>
+                                <line x1="12" y1="34" x2="548" y2="34" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.45"/>
+                                <text class="svg-idx" x="22" y="27" data-i18n="fig.idx_supervisor">01</text>
+                                <text class="svg-label" x="44" y="27" data-i18n="fig.supervisor_langgraph">Supervisor (LangGraph)</text>
+                                <text class="svg-sub" x="22" y="58" data-i18n="fig.stateful_graph_plans_steps_and_routes_work">Planifica y asigna tareas según el estado</text>
+                            </g>
+
+                            <!-- 02a Retrieval agent -->
+                            <g class="bp-node bp-n3">
+                                <rect class="svg-box" x="12" y="106" width="176" height="82"/>
+                                <line x1="12" y1="130" x2="188" y2="130" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="20" y="122" data-i18n="fig.idx_retrieval">02a</text>
+                                <text class="svg-label" x="48" y="122" data-i18n="fig.retrieval_agent">Agente RAG</text>
+                                <text class="svg-sub" x="20" y="152" data-i18n="fig.hybrid_search_over">Búsqueda híbrida en</text>
+                                <text class="svg-sub" x="20" y="170" data-i18n="fig.documents">documentos</text>
+                            </g>
+
+                            <!-- 02b Data agent -->
+                            <g class="bp-node bp-n3">
+                                <rect class="svg-box" x="202" y="106" width="164" height="82"/>
+                                <line x1="202" y1="130" x2="366" y2="130" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="210" y="122" data-i18n="fig.idx_data">02b</text>
+                                <text class="svg-label" x="238" y="122" data-i18n="fig.data_agent">Agente de datos</text>
+                                <text class="svg-sub" x="210" y="152" data-i18n="fig.sql_behind_a">SQL en modo de</text>
+                                <text class="svg-sub" x="210" y="170" data-i18n="fig.read_only_guard">solo lectura</text>
+                            </g>
+
+                            <!-- 02c Tool agent -->
+                            <g class="bp-node bp-n3">
+                                <rect class="svg-box" x="380" y="106" width="168" height="82"/>
+                                <line x1="380" y1="130" x2="548" y2="130" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="388" y="122" data-i18n="fig.idx_tool">02c</text>
+                                <text class="svg-label" x="416" y="122" data-i18n="fig.tool_agent">Agente de APIs</text>
+                                <text class="svg-sub" x="388" y="152" data-i18n="fig.calls_apis_and">Llama a API y</text>
+                                <text class="svg-sub" x="388" y="170" data-i18n="fig.services">servicios</text>
+                            </g>
+
+                            <!-- A2A label pill on between-agent connector -->
+                            <g class="bp-node bp-n4">
+                                <rect class="svg-box" x="156" y="196" width="256" height="22"/>
+                                <text class="svg-note" x="284" y="211" text-anchor="middle" data-i18n="fig.a2a_agent_cards_task_delegation">A2A: fichas de agente, delegación</text>
+                            </g>
+
+                            <!-- MCP tool layer band (offset right of x=26 active draft rail) -->
+                            <g class="bp-node bp-n4">
+                                <rect class="svg-box" x="44" y="236" width="504" height="62"/>
+                                <text class="svg-label" x="54" y="255" data-i18n="fig.mcp_tool_layer">Capa de herramientas MCP</text>
+                                <rect class="svg-chip" x="54" y="264" width="136" height="27"/>
+                                <text class="svg-chip-text" x="122" y="282" text-anchor="middle" data-i18n="fig.fastmcp_servers">Servidores FastMCP</text>
+                                <rect class="svg-chip" x="198" y="264" width="116" height="27"/>
+                                <text class="svg-chip-text" x="256" y="282" text-anchor="middle" data-i18n="fig.rest_harr_mcp">REST &harr; MCP</text>
+                                <rect class="svg-chip" x="322" y="264" width="216" height="27"/>
+                                <text class="svg-chip-text" x="430" y="282" text-anchor="middle" data-i18n="fig.typed_schemas_pydantic">Esquemas tipados (Pydantic)</text>
+                            </g>
+
+                            <!-- AutoGen review loop -->
+                            <g class="bp-node bp-n5">
+                                <rect class="svg-box" x="12" y="316" width="274" height="80"/>
+                                <line x1="12" y1="340" x2="286" y2="340" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-label" x="22" y="332" data-i18n="fig.autogen_review_loop">Revisión con AutoGen</text>
+                                <text class="svg-sub" x="22" y="363" data-i18n="fig.planner_and_critic_agents">El planificador y el crítico</text>
+                                <text class="svg-sub" x="22" y="381" data-i18n="fig.check_the_draft">revisan el borrador</text>
+                            </g>
+
+                            <!-- 03 Answer — key node -->
+                            <g class="bp-node bp-n6">
+                                <rect class="svg-box-accent" x="318" y="316" width="230" height="80"/>
+                                <line x1="318" y1="340" x2="548" y2="340" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.45"/>
+                                <text class="svg-idx" x="328" y="332" data-i18n="fig.idx_answer">03</text>
+                                <text class="svg-label" x="350" y="332" data-i18n="fig.answer">Respuesta</text>
+                                <text class="svg-sub" x="328" y="373" data-i18n="fig.cited_validated_returned">Validada y con citas</text>
+                            </g>
+                        </svg>
+
+                        <!-- Narrow-screen Vertical Reference Agent Blueprint (keeps all text >= 12px at 360px) -->
+                        <svg class="rag-svg rag-svg-vertical" viewBox="0 0 310 656" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                            <title data-i18n="fig.vertical">FIG 01: Arquitectura de referencia de agentes en vertical</title>
+                            <desc data-i18n="fig.verticalDesc">Diagrama vertical. 01 Supervisor (LangGraph) reparte las tareas entre 02a Agente RAG, 02b Agente de datos y 02c Agente de APIs mediante A2A. Los agentes intercambian llamadas con la capa MCP y envían los borradores a AutoGen para su revisión antes de la 03 Respuesta. Las trazas de OpenTelemetry y las evaluaciones orientan las decisiones de enrutamiento.</desc>
+                            <rect x="0.5" y="0.5" width="309" height="655" fill="none" stroke="var(--line)" stroke-width="1"/>
+
+                            <!-- Supervisor -> 02a -->
+                            <path class="svg-wire-accent bp-draw bp-draw-d1" d="M142 86 L142 102"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n2" points="142,102 138,95 146,95"/>
+
+                            <!-- Agents <-> MCP tool layer bidirectional -->
+                            <path class="svg-wire bp-draw bp-draw-d3" d="M153 346 L153 358"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="153,344 149,351 157,351"/>
+                            <polygon class="svg-arrow bp-node bp-n4" points="153,360 149,353 157,353"/>
+
+                            <!-- Agents row -> AutoGen review loop (active draft path bypassing MCP tool layer) -->
+                            <path class="svg-wire-accent bp-draw bp-draw-d4" d="M20 344 L20 478"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n5" points="20,480 16,473 24,473"/>
+
+                            <path class="svg-wire-accent bp-draw bp-draw-d5" d="M142 554 L142 570"/>
+                            <polygon class="svg-arrow-accent bp-node bp-n6" points="142,570 138,563 146,563"/>
+
+                            <!-- Dashed vermilion return loop in right gutter: 03 Answer -> 01 Supervisor -->
+                            <path class="svg-wire-loop bp-loop-draw" d="M274 604 L296 604 L296 48 L276 48"/>
+                            <polygon class="svg-arrow-accent bp-loop-draw" points="276,48 283,44 283,52"/>
+
+                            <!-- 01 Supervisor (LangGraph) -->
+                            <g class="bp-node bp-n2">
+                                <rect class="svg-box-accent" x="10" y="10" width="264" height="76"/>
+                                <line x1="10" y1="34" x2="274" y2="34" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.45"/>
+                                <text class="svg-idx" x="20" y="26" data-i18n="fig.idx_supervisor">01</text>
+                                <text class="svg-label" x="44" y="26" data-i18n="fig.supervisor_langgraph">Supervisor (LangGraph)</text>
+                                <text class="svg-sub" x="20" y="55" data-i18n="fig.stateful_graph_plans_steps">Planifica según el estado</text>
+                                <text class="svg-sub" x="20" y="73" data-i18n="fig.and_routes_work">y asigna las tareas</text>
+                            </g>
+
+                            <!-- 02a / 02b / 02c stacked agents -->
+                            <g class="bp-node bp-n3">
+                                <rect class="svg-box" x="10" y="104" width="264" height="62"/>
+                                <line x1="10" y1="128" x2="274" y2="128" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="20" y="120" data-i18n="fig.idx_retrieval">02a</text>
+                                <text class="svg-label" x="50" y="120" data-i18n="fig.retrieval_agent">Agente RAG</text>
+                                <text class="svg-sub" x="20" y="150" data-i18n="fig.hybrid_search_over_documents">Búsqueda híbrida en documentos</text>
+
+                                <rect class="svg-box" x="10" y="174" width="264" height="62"/>
+                                <line x1="10" y1="198" x2="274" y2="198" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="20" y="190" data-i18n="fig.idx_data">02b</text>
+                                <text class="svg-label" x="50" y="190" data-i18n="fig.data_agent">Agente de datos</text>
+                                <text class="svg-sub" x="20" y="220" data-i18n="fig.sql_behind_a_read_only_guard">SQL en modo de solo lectura</text>
+
+                                <rect class="svg-box" x="10" y="244" width="264" height="62"/>
+                                <line x1="10" y1="268" x2="274" y2="268" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-idx" x="20" y="260" data-i18n="fig.idx_tool">02c</text>
+                                <text class="svg-label" x="50" y="260" data-i18n="fig.tool_agent">Agente de APIs</text>
+                                <text class="svg-sub" x="20" y="290" data-i18n="fig.calls_apis_and_services">Llama a API y servicios</text>
+
+                                <!-- A2A connector bar -->
+                                <rect class="svg-chip" x="10" y="314" width="264" height="30"/>
+                                <text class="svg-note" x="142" y="333" text-anchor="middle" data-i18n="fig.a2a_agent_cards_task_delegation">A2A: fichas de agente, delegación</text>
+                            </g>
+
+                            <!-- MCP tool layer (offset right of x=20 active draft rail) -->
+                            <g class="bp-node bp-n4">
+                                <rect class="svg-box" x="32" y="362" width="242" height="104"/>
+                                <text class="svg-label" x="42" y="382" data-i18n="fig.mcp_tool_layer">Capa de herramientas MCP</text>
+                                <rect class="svg-chip" x="42" y="392" width="130" height="28"/>
+                                <text class="svg-chip-text" x="107" y="410" text-anchor="middle" data-i18n="fig.fastmcp_servers">Servidores FastMCP</text>
+                                <rect class="svg-chip" x="176" y="392" width="88" height="28"/>
+                                <text class="svg-chip-text" x="220" y="410" text-anchor="middle" data-i18n="fig.rest_harr_mcp">REST &harr; MCP</text>
+                                <rect class="svg-chip" x="42" y="426" width="222" height="28"/>
+                                <text class="svg-chip-text" x="153" y="444" text-anchor="middle" data-i18n="fig.typed_schemas_pydantic">Esquemas tipados (Pydantic)</text>
+                            </g>
+
+                            <!-- AutoGen review loop -->
+                            <g class="bp-node bp-n5">
+                                <rect class="svg-box" x="10" y="480" width="264" height="74"/>
+                                <line x1="10" y1="504" x2="274" y2="504" stroke="var(--line)" stroke-width="1"/>
+                                <text class="svg-label" x="20" y="496" data-i18n="fig.autogen_review_loop">Revisión con AutoGen</text>
+                                <text class="svg-sub" x="20" y="525" data-i18n="fig.planner_and_critic_agents">El planificador y el crítico</text>
+                                <text class="svg-sub" x="20" y="543" data-i18n="fig.check_the_draft">revisan el borrador</text>
+                            </g>
+
+                            <!-- 03 Answer -->
+                            <g class="bp-node bp-n6">
+                                <rect class="svg-box-accent" x="10" y="572" width="264" height="64"/>
+                                <line x1="10" y1="596" x2="274" y2="596" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.45"/>
+                                <text class="svg-idx" x="20" y="588" data-i18n="fig.idx_answer">03</text>
+                                <text class="svg-label" x="44" y="588" data-i18n="fig.answer">Respuesta</text>
+                                <text class="svg-sub" x="20" y="618" data-i18n="fig.cited_validated_returned">Validada y con citas</text>
+                            </g>
+                        </svg>
+
+                        <ol class="sr-only">
+                            <li data-i18n="fig.step1">01 Supervisor (LangGraph): planifica los pasos según el estado y asigna trabajo a tres agentes especializados.</li>
+                            <li data-i18n="fig.step2">02a Agente RAG: búsqueda híbrida en documentos. 02b Agente de datos: SQL en modo de solo lectura. 02c Agente de APIs: llamadas a API y servicios. Los agentes coordinan las tareas mediante fichas y delegación A2A. Intercambian llamadas con la capa MCP, que incluye servidores FastMCP, acceso entre REST y MCP y esquemas tipados con Pydantic.</li>
+                            <li data-i18n="fig.step3">Revisión con AutoGen: el planificador y el crítico revisan los borradores de los agentes antes de devolverlos.</li>
+                            <li data-i18n="fig.step4">03 Respuesta: se valida y se devuelve con citas. Las trazas de OpenTelemetry y las evaluaciones sin conexión sirven para revisar las rutas.</li>
+                        </ol>
+
+                        <figcaption class="diagram-caption" data-i18n-html="fig.loop"><strong>RETROALIMENTACIÓN:</strong> Las trazas y las evaluaciones sin conexión sirven para revisar las rutas.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== 2. ABOUT + WHAT I DO ==================== -->
+    <section class="sheet wrap" id="about">
+        <header class="sheet-head">
+            <span class="section-kicker" data-i18n="about.label">Perfil</span>
+            <div class="sheet-title-block">
+                <h2 class="sheet-title" data-i18n="about.title">Sobre mí</h2>
+            </div>
+        </header>
+
+        <div class="about-shell">
+            <div class="about-bio">
+                <p data-i18n-html="about.p1">Trabajé tres años en <strong>Wiener lab.</strong>, donde desarrollé asistentes internos de soporte técnico y atención al cliente, sistemas de visión por computadora para analizar documentos y procesos de datos para laboratorios clínicos. Hoy trabajo con <strong>Apple</strong> como contratista a través de Tata Consultancy Services. Conecto modelos de lenguaje con datos de la empresa, API y procesos internos mediante LangChain, LangGraph y MCP.</p>
+                <p data-i18n-html="about.p2">En la <strong>Universidad Nacional de Rosario</strong> enseño visión por computadora como auxiliar de primera. Antes enseñé procesamiento del lenguaje natural en la misma carrera.</p>
+                <p data-i18n="about.p3">Tras completar la secundaria técnica en electromecánica, obtuve el título de la Tecnicatura Universitaria en Inteligencia Artificial de la UNR. Actualmente curso la Licenciatura en Inteligencia Artificial.</p>
+            </div>
+
+            <span id="expertise" aria-hidden="true"></span>
+            <div class="focus-strip grid-safe" aria-label="Mi trabajo" data-i18n-attr="aria-label:about.focus">
+                <article class="focus-pillar">
+                    <h3 class="focus-title" data-i18n="exp.p1t">Recuperación de información y evaluación</h3>
+                    <p class="focus-desc" data-i18n="exp.p1d">Los sistemas de búsqueda combinan búsqueda híbrida, filtros de metadatos y reordenación de resultados en manuales técnicos, archivos PDF y bases de datos. Así es posible rastrear las fuentes de cada respuesta. Los controles contrastan las respuestas con registros verificados y aplican las reglas de negocio.</p>
+                    <p class="focus-evidence" data-i18n-html="about.evidence.exp-wiener">Referencias: <a href="#exp-wiener">Wiener lab.</a>, <a href="#exp-apple">Apple</a></p>
+                </article>
+
+                <article class="focus-pillar">
+                    <h3 class="focus-title" data-i18n="exp.p2t">Agentes, MCP y servicios de backend</h3>
+                    <p class="focus-desc" data-i18n="exp.p2d">Los agentes desarrollados con LangChain, LangGraph y MCP usan herramientas para conectar modelos de lenguaje con API y bases de datos. Estos servicios se implementan con FastAPI y se despliegan en contenedores Docker.</p>
+                    <p class="focus-evidence" data-i18n-html="about.evidence.exp-apple">Referencias: <a href="#exp-apple">Apple</a>, <a href="#project-datagentra">Datagentra</a>, <a href="#project-fastmcp">fastapi-fastmcp-autogen</a></p>
+                </article>
+
+                <article class="focus-pillar">
+                    <h3 class="focus-title" data-i18n="exp.p3t">Visión por computadora y docencia</h3>
+                    <p class="focus-desc" data-i18n="exp.p3d">El proyecto del curso abarca búsqueda por similitud, clasificación y detección de objetos. En la UNR evalúo la búsqueda por similitud con NDCG@10. Actualmente enseño visión por computadora; antes enseñé procesamiento del lenguaje natural.</p>
+                    <p class="focus-evidence" data-i18n-html="about.evidence.project-dog-pipeline">Referencias: <a href="#project-dog-pipeline">Proyecto de la UNR</a>, <a href="#exp-unr-cv">Visión por computadora en la UNR</a>, <a href="#exp-unr-nlp">Procesamiento del lenguaje natural en la UNR</a></p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+<section class="sheet wrap" id="projects">
+        <header class="sheet-head">
+            <span class="section-kicker" data-i18n="nav.projects">Proyectos</span>
+            <div class="sheet-title-block">
+                <h2 class="sheet-title" data-i18n="pr.title">Proyectos seleccionados</h2>
+            </div>
+        </header>
+
+        <div class="projects-matrix grid-safe">
+            <!-- Project 1: SynergyX-AI -->
+            <article class="project-plate" id="project-synergyx">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_02">FIG 02</span>
+                        <h3 class="plate-title" data-i18n="project.synergyx_ai">SynergyX-AI</h3>
+                        <span class="plate-flag" data-i18n="pr.new">Lo último</span>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/SynergyX-AI" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver SynergyX-AI en GitHub" data-i18n-attr="aria-label:project.view_synergyx_ai_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig02Title fig02Desc">
+                        <title id="fig02Title" data-i18n="project.fig_02_synergyx_ai_architecture">FIG 02: Arquitectura de SynergyX-AI</title>
+                        <desc id="fig02Desc" data-i18n="project.brief_and_cv_parsing_feed_semantic_embeddings">La descripción del proyecto y los perfiles extraídos de los currículos se comparan mediante vectores. FastAPI organiza los proyectos, los candidatos y los equipos; el sistema explica sus recomendaciones y guarda los datos en SQLite.</desc>
+                        <rect class="svg-box" x="8" y="10" width="136" height="54"/>
+                        <text class="svg-label" x="76" y="33" text-anchor="middle" data-i18n="project.brief">Proyecto</text>
+                        <text class="svg-sub" x="76" y="52" text-anchor="middle" data-i18n="project.plain_text">texto libre</text>
+
+                        <rect class="svg-box" x="8" y="84" width="136" height="54"/>
+                        <text class="svg-label" x="76" y="107" text-anchor="middle" data-i18n="project.cv_parsing">Análisis de CV</text>
+                        <text class="svg-sub" x="76" y="126" text-anchor="middle" data-i18n="project.skill_profiles">competencias</text>
+
+                        <path class="svg-wire" d="M144 37 L158 37 L158 74 L172 74"/>
+                        <path class="svg-wire" d="M144 111 L158 111 L158 74"/>
+                        <polygon class="svg-arrow" points="172,74 165,70 165,78"/>
+
+                        <rect class="svg-box-accent" x="174" y="42" width="142" height="64"/>
+                        <text class="svg-label" x="245" y="69" text-anchor="middle" data-i18n="project.embeddings">Vectores</text>
+                        <text class="svg-sub" x="245" y="89" text-anchor="middle" data-i18n="project.semantic_match">afinidad semántica</text>
+
+                        <path class="svg-wire-accent" d="M316 74 L344 74"/>
+                        <polygon class="svg-arrow-accent" points="344,74 337,70 337,78"/>
+
+                        <rect class="svg-box" x="346" y="10" width="186" height="78"/>
+                        <text class="svg-label" x="439" y="32" text-anchor="middle" data-i18n="project.fastapi_api">API en FastAPI</text>
+                        <text class="svg-sub" x="439" y="53" text-anchor="middle" data-i18n="project.projects_talent_teams">proyectos / perfiles / equipos</text>
+                        <text class="svg-sub" x="439" y="73" text-anchor="middle" data-i18n="project.explainable_teams">selección explicada</text>
+
+                        <path class="svg-wire" d="M439 88 L439 106"/>
+                        <rect class="svg-box" x="346" y="106" width="186" height="34"/>
+                        <text class="svg-sub" x="439" y="128" text-anchor="middle" data-i18n="project.react_ts_sqlite">React &middot; TS &middot; SQLite</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.brief_cv_parsing_embeddings_fastapi_api_projects">Descripción y análisis de CV <span class="flow-arrow">&rarr;</span> Vectores <span class="flow-arrow">&rarr;</span> API en FastAPI (proyectos, candidatos y equipos) <span class="flow-arrow">&rarr;</span> React y SQLite</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p1lead">SynergyX-AI compara la descripción de un proyecto con las habilidades de los candidatos. Recomienda perfiles para cada función e identifica las competencias que faltan.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p1a">El sistema compara las descripciones de proyectos en texto libre con los perfiles de los candidatos mediante vectores.</li>
+                        <li data-i18n="pr.p1b">Un servicio analiza los currículos y genera perfiles de competencias comparables.</li>
+                        <li data-i18n="pr.p1c">Cada recomendación explica por qué se seleccionó a esa persona.</li>
+                        <li data-i18n="pr.p1d">El backend en FastAPI separa los proyectos, los candidatos y los equipos en módulos de rutas. La interfaz usa React, TypeScript y Vite.</li>
+                        <li data-i18n="pr.p1e">Diseñado para universidades, hackatones y programas de innovación que forman equipos de manera manual.</li>
+                    </ul>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.embeddings_matching_explainable_teams_fastapi_react">Búsqueda vectorial &middot; Asignaciones explicadas &middot; FastAPI + React</span>
+                    <span class="plate-stack" data-i18n="project.python_fastapi_react_typescript_vite_embeddings_sqlite">Python &middot; FastAPI &middot; React &middot; TypeScript &middot; Vite &middot; Embeddings &middot; SQLite</span>
+                </div>
+            </article>
+
+            <!-- Project 2: Datagentra -->
+            <article class="project-plate" id="project-datagentra">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_03">FIG 03</span>
+                        <h3 class="plate-title" data-i18n="project.datagentra">Datagentra</h3>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/Datagentra" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver Datagentra en GitHub" data-i18n-attr="aria-label:project.view_datagentra_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig03Title fig03Desc">
+                        <title id="fig03Title" data-i18n="project.fig_03_datagentra_architecture">FIG 03: Arquitectura de Datagentra</title>
+                        <desc id="fig03Desc" data-i18n="project.5_step_agent_generates_sql_passes_through">Un agente de cinco pasos genera SQL. Antes de consultar SQLite, un control de solo lectura bloquea INSERT, UPDATE, DELETE y DROP. Funciona con OpenAI u Ollama y Docker Compose.</desc>
+                        <rect class="svg-box" x="8" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="83" y="43" text-anchor="middle" data-i18n="project.5_step_agent">Agente de 5 pasos</text>
+                        <text class="svg-sub" x="83" y="63" text-anchor="middle" data-i18n="project.sql_retry_chart">SQL &middot; reintento &middot; gráfico</text>
+
+                        <path class="svg-wire" d="M158 48 L186 48"/>
+                        <polygon class="svg-arrow" points="186,48 179,44 179,52"/>
+
+                        <rect class="svg-box-accent" x="188" y="16" width="164" height="64"/>
+                        <text class="svg-label" x="270" y="43" text-anchor="middle" data-i18n="project.read_only_guard">Solo lectura</text>
+                        <text class="svg-sub" x="270" y="63" text-anchor="middle" data-i18n="project.blocks_dml_drop">bloquea DML / DROP</text>
+
+                        <path class="svg-wire-accent" d="M352 48 L380 48"/>
+                        <polygon class="svg-arrow-accent" points="380,48 373,44 373,52"/>
+
+                        <rect class="svg-box" x="382" y="16" width="150" height="64"/>
+                        <text class="svg-label" x="457" y="43" text-anchor="middle" data-i18n="project.sqlite">SQLite</text>
+                        <text class="svg-sub" x="457" y="63" text-anchor="middle" data-i18n="project.sql_chart_summary">SQL, gráfico, resumen</text>
+
+                        <path class="svg-wire-loop" d="M83 80 L83 125 L457 125 L457 80"/>
+                        <rect class="svg-box" x="104" y="108" width="332" height="34"/>
+                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.openai_or_ollama_docker_compose">OpenAI u Ollama &middot; Docker Compose</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.5_step_agent_read_only_sql_guard_">Agente de cinco pasos <span class="flow-arrow">&rarr;</span> Control de solo lectura <span class="flow-arrow">&rarr;</span> SQLite <span class="flow-arrow">&rarr;</span> SQL, gráfico y resumen (OpenAI u Ollama)</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p3lead">Datagentra recibe una pregunta en inglés, genera SQL, explica el resultado y sugiere un gráfico.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p3a">El agente genera SQL, ejecuta la consulta con reintentos, resume el resultado, sugiere un gráfico y serializa la respuesta.</li>
+                        <li data-i18n="pr.p3b">El motor de solo lectura bloquea INSERT, UPDATE, DELETE y DROP.</li>
+                        <li data-i18n="pr.p3c">Funciona con OpenAI o con Ollama en local. Docker Compose coordina los tres servicios.</li>
+                    </ul>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.5_step_agent_read_only_sql_guard">Agente de cinco pasos &middot; SQL de solo lectura &middot; OpenAI u Ollama</span>
+                    <span class="plate-stack" data-i18n="project.python_langchain_react_docker_ollama_typescript_sqlite">Python &middot; LangChain &middot; React &middot; Docker &middot; Ollama &middot; TypeScript &middot; SQLite</span>
+                </div>
+            </article>
+
+            <!-- Project 3: fastapi-fastmcp-autogen -->
+            <article class="project-plate" id="project-fastmcp">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_04">FIG 04</span>
+                        <h3 class="plate-title" data-i18n="project.fastapi_fastmcp_autogen">fastapi-fastmcp-autogen</h3>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/fastapi-fastmcp-autogen" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver fastapi-fastmcp-autogen en GitHub" data-i18n-attr="aria-label:project.view_fastapi_fastmcp_autogen_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig04Title fig04Desc">
+                        <title id="fig04Title" data-i18n="project.fig_04_fastapi_fastmcp_autogen_architecture">FIG 04: Arquitectura de fastapi-fastmcp-autogen</title>
+                        <desc id="fig04Desc" data-i18n="project.bidirectional_bridge_using_dynamic_pydantic_models_between">Un puente bidireccional conecta herramientas de FastMCP con rutas POST de FastAPI mediante modelos dinámicos de Pydantic. Incluye documentación de Swagger.</desc>
+                        <rect class="svg-box" x="8" y="20" width="146" height="76"/>
+                        <text class="svg-label" x="81" y="51" text-anchor="middle" data-i18n="project.mcp_tools">Herramientas MCP</text>
+                        <text class="svg-sub" x="81" y="72" text-anchor="middle" data-i18n="project.fastmcp">FastMCP</text>
+
+                        <path class="svg-wire-accent" d="M154 46 L188 46"/>
+                        <polygon class="svg-arrow-accent" points="188,46 181,42 181,50"/>
+                        <path class="svg-wire" d="M188 70 L154 70"/>
+                        <polygon class="svg-arrow" points="154,70 161,66 161,74"/>
+
+                        <rect class="svg-box-accent" x="190" y="12" width="160" height="92"/>
+                        <text class="svg-label" x="270" y="42" text-anchor="middle" data-i18n="project.pydantic">Pydantic</text>
+                        <text class="svg-sub" x="270" y="64" text-anchor="middle" data-i18n="project.dynamic_models">modelos dinámicos</text>
+                        <text class="svg-sub" x="270" y="85" text-anchor="middle" data-i18n="project.shared_handler">lógica compartida</text>
+
+                        <path class="svg-wire-accent" d="M350 46 L384 46"/>
+                        <polygon class="svg-arrow-accent" points="384,46 377,42 377,50"/>
+                        <path class="svg-wire" d="M384 70 L350 70"/>
+                        <polygon class="svg-arrow" points="350,70 357,66 357,74"/>
+
+                        <rect class="svg-box" x="386" y="20" width="146" height="76"/>
+                        <text class="svg-label" x="459" y="51" text-anchor="middle" data-i18n="project.rest_api">API REST</text>
+                        <text class="svg-sub" x="459" y="72" text-anchor="middle" data-i18n="project.post_swagger">POST + Swagger</text>
+
+                        <text class="svg-sub" x="270" y="136" text-anchor="middle" data-i18n="project.write_logic_once_mcp_fastapi">Una sola implementación &middot; MCP &harr; FastAPI</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.mcp_tools_fastmcp_dynamic_pydantic_models_rest">Herramientas MCP (FastMCP) <span class="flow-arrow">&harr;</span> Modelos dinámicos de Pydantic <span class="flow-arrow">&harr;</span> API REST (POST y Swagger)</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p2lead">Una misma función puede atender una ruta REST y una herramienta MCP sin duplicar la lógica en ninguna de las dos direcciones.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p2a">De MCP a FastAPI: inspecciona las herramientas registradas, genera modelos de Pydantic y registra las rutas POST correspondientes.</li>
+                        <li data-i18n="pr.p2b">De FastAPI a MCP: recorre las rutas, extrae sus modelos de Pydantic y las expone como herramientas MCP.</li>
+                        <li data-i18n="pr.p2c">FastAPI genera la documentación de Swagger automáticamente.</li>
+                    </ul>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.mcp_rest_bidirectional_dynamic_pydantic_models_swagger">MCP&#8596;REST bidireccional &middot; Modelos dinámicos de Pydantic &middot; Documentación de Swagger</span>
+                    <span class="plate-stack" data-i18n="project.python_fastapi_fastmcp_pydantic_uvicorn">Python &middot; FastAPI &middot; FastMCP &middot; Pydantic &middot; Uvicorn</span>
+                </div>
+            </article>
+
+            <!-- Project 4: Dog breed recognition pipeline -->
+            <article class="project-plate" id="project-dog-pipeline">
+                <div class="plate-head">
+                    <div class="plate-head-left">
+                        <span class="fig-label" data-i18n="project.fig_05">FIG 05</span>
+                        <h3 class="plate-title" data-i18n="pr.p4title">Pipeline de reconocimiento de razas de perros</h3>
+                    </div>
+                    <a href="https://github.com/TinoFerrucci/tuia-dog-recognition-app" target="_blank" rel="noopener noreferrer" class="plate-repo" aria-label="Ver el proyecto de reconocimiento de razas de perros en GitHub" data-i18n-attr="aria-label:project.view_the_dog_recognition_pipeline_on_github" data-i18n="project.github">GitHub &#8599;</a>
+                </div>
+                <div class="plate-schematic">
+                    <svg class="proj-svg" viewBox="0 0 540 156" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="fig05Title fig05Desc">
+                        <title id="fig05Title" data-i18n="project.fig_05_dog_breed_recognition_pipeline_architecture">FIG 05: Arquitectura del sistema de reconocimiento de razas de perros</title>
+                        <desc id="fig05Desc" data-i18n="project.async_fastapi_202_jobs_feed_three_stages">FastAPI devuelve HTTP 202 e inicia tareas asíncronas para tres etapas: búsqueda por similitud en pgvector, clasificación supervisada y detección de objetos. La evaluación usa NDCG@10, precisión, exhaustividad y F1.</desc>
+                        <rect class="svg-box" x="8" y="16" width="112" height="64"/>
+                        <text class="svg-label" x="64" y="43" text-anchor="middle" data-i18n="project.fastapi">FastAPI</text>
+                        <text class="svg-sub" x="64" y="63" text-anchor="middle" data-i18n="project.202_jobs">202 + tareas</text>
+
+                        <path class="svg-wire" d="M120 48 L138 48"/>
+                        <polygon class="svg-arrow" points="138,48 131,44 131,52"/>
+
+                        <rect class="svg-box-accent" x="140" y="16" width="124" height="64"/>
+                        <text class="svg-label" x="202" y="43" text-anchor="middle" data-i18n="project.1_search">1. Buscar</text>
+                        <text class="svg-sub" x="202" y="63" text-anchor="middle" data-i18n="project.pgvector">pgvector</text>
+
+                        <path class="svg-wire-accent" d="M264 48 L282 48"/>
+                        <polygon class="svg-arrow-accent" points="282,48 275,44 275,52"/>
+
+                        <rect class="svg-box" x="284" y="16" width="120" height="64"/>
+                        <text class="svg-label" x="344" y="43" text-anchor="middle" data-i18n="project.2_classify">2. Clasificar</text>
+                        <text class="svg-sub" x="344" y="63" text-anchor="middle" data-i18n="project.supervised">supervisada</text>
+
+                        <path class="svg-wire" d="M404 48 L422 48"/>
+                        <polygon class="svg-arrow" points="422,48 415,44 415,52"/>
+
+                        <rect class="svg-box" x="424" y="16" width="108" height="64"/>
+                        <text class="svg-label" x="478" y="43" text-anchor="middle" data-i18n="project.3_detect">3. Detectar</text>
+                        <text class="svg-sub" x="478" y="63" text-anchor="middle" data-i18n="project.objects">objetos</text>
+
+                        <path class="svg-wire-loop" d="M202 80 L202 125 L478 125 L478 80"/>
+                        <rect class="svg-box" x="120" y="108" width="300" height="34"/>
+                        <text class="svg-sub" x="270" y="130" text-anchor="middle" data-i18n="project.eval_ndcg_10_precision_f1">EVAL.: NDCG@10 &middot; Precisión &middot; F1</text>
+                    </svg>
+                    <p class="proj-flow-mobile" data-i18n-html="project.fastapi_202_1_search_pgvector_2_classify">FastAPI 202 <span class="flow-arrow">&rarr;</span> 1. Buscar (pgvector) <span class="flow-arrow">&rarr;</span> 2. Clasificar <span class="flow-arrow">&rarr;</span> 3. Detectar <span class="flow-arrow">&rarr;</span> Evaluar (NDCG@10, precisión, exhaustividad y F1)</p>
+                </div>
+                <div class="plate-body">
+                    <p class="plate-lead" data-i18n="pr.p4lead">Desarrollé este sistema para el curso de visión por computadora que dicto en la UNR.</p>
+                    <ul class="plate-points">
+                        <li data-i18n="pr.p4a">Tres etapas: búsqueda por similitud entre vectores, clasificación supervisada y detección de objetos.</li>
+                        <li data-i18n="pr.p4b">FastAPI devuelve HTTP 202 y un identificador de tarea. Los vectores se guardan en pgvector, con distancias coseno y L2. El modelo que los genera se puede sustituir.</li>
+                        <li data-i18n="pr.p4c">Los estudiantes entrenan sus propios modelos. La evaluación usa NDCG@10, precisión, exhaustividad y F1.</li>
+                    </ul>
+                </div>
+                <div class="plate-foot">
+                    <span class="plate-traits" data-i18n="project.ndcg_10_scored_async_202_jobs_pgvector">Evaluación con NDCG@10 &middot; Tareas asíncronas con HTTP 202 &middot; pgvector</span>
+                    <span class="plate-stack" data-i18n="project.pytorch_fastapi_pgvector_gradio_docker">PyTorch &middot; FastAPI &middot; pgvector &middot; Gradio &middot; Docker</span>
+                </div>
+            </article>
+        </div>
+
+        <div class="archive-strip">
+            <p class="archive-strip-head" data-i18n="pr.more">Más en GitHub</p>
+            <ul class="archive-links">
+                <li><a href="https://github.com/TinoFerrucci/Discord-Agent" target="_blank" rel="noopener noreferrer"><span data-i18n="project.discord_agent">Agente de Discord</span><span aria-hidden="true" data-i18n="project.arrow">&#8599;</span></a></li>
+                <li><a href="https://github.com/TinoFerrucci/NLP_Final_Project" target="_blank" rel="noopener noreferrer"><span data-i18n="project.rag_over_video_game_data">RAG con datos de videojuegos</span><span aria-hidden="true" data-i18n="project.arrow">&#8599;</span></a></li>
+                <li><a href="https://github.com/Shannon-21/Aprendizaje_Automatico_1" target="_blank" rel="noopener noreferrer"><span data-i18n="project.rainfall_prediction_shap">Predicción de lluvias con SHAP</span><span aria-hidden="true" data-i18n="project.arrow">&#8599;</span></a></li>
+                <li><a href="https://github.com/TinoFerrucci/sqlalchemy_with_fastapi" target="_blank" rel="noopener noreferrer"><span data-i18n="project.sqlalchemy_fastapi">SQLAlchemy + FastAPI</span><span aria-hidden="true" data-i18n="project.arrow">&#8599;</span></a></li>
+                <li><a href="https://github.com/TinoFerrucci" target="_blank" rel="noopener noreferrer"><span data-i18n="project.all_repositories_on_github">Todos los repositorios en GitHub</span><span aria-hidden="true" data-i18n="project.arrow">&#8599;</span></a></li>
+            </ul>
+        </div>
+    </section>
+
+<section class="sheet wrap" id="experience">
+        <header class="sheet-head">
+            <span class="section-kicker" data-i18n="nav.exp">Experiencia</span>
+            <div class="sheet-title-block">
+                <h2 class="sheet-title" data-i18n="tl.title">Experiencia y formación</h2>
+            </div>
+        </header>
+
+        
+
+        <fieldset class="exp-controls"><legend class="visually-hidden" data-i18n="ledger.filter_experience_tracks">Filtrar la experiencia por ámbito</legend><label class="filter-btn"><input type="radio" name="experience-track" value="all" checked><span data-i18n="ledger.all">Todas</span></label>
+<label class="filter-btn"><input type="radio" name="experience-track" value="pro"><span data-i18n="tl.pro">Profesional</span></label>
+<label class="filter-btn"><input type="radio" name="experience-track" value="aca"><span data-i18n="tl.aca">Académico y docencia</span></label></fieldset>
+        <div class="ledger-block" data-track="pro">
+            <h3 class="ledger-banner"><span class="ledger-banner-dot" aria-hidden="true"></span><span data-i18n="tl.pro">Profesional</span></h3>
+
+            <article class="exp-row is-current" id="exp-apple">
+                <div class="exp-date" data-i18n="tl.d1">Mayo de 2026 &ndash; actualidad</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t1">Ingeniero Senior de IA Generativa</h4>
+                    <p class="exp-org" data-i18n="ledger.apple_via_tata_consultancy_services_contractor_based">Apple, a través de Tata Consultancy Services (contratista) &middot; Mi base es Montevideo, Uruguay</p>
+                    <p class="exp-desc" data-i18n="tl.b1">Desarrollo automatizaciones con IA generativa para equipos de negocio y de TI junto con arquitectos de automatización, responsables de producto y equipos de negocio. Conectamos modelos de lenguaje con API, scripts, RPA y flujos basados en eventos. Usamos agentes con LangChain, LangGraph y MCP, RAG con bases de datos vectoriales y salidas estructuradas. Aplicamos controles de seguridad y cumplimiento durante el despliegue y la supervisión.</p>
+                </div>
+            </article>
+
+            <article class="exp-row" id="exp-wiener">
+                <div class="exp-date" data-i18n="tl.d3">Junio de 2023 &ndash; abril de 2026</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t3">Desarrollador de IA</h4>
+                    <p class="exp-org" data-i18n="ledger.wiener_lab_rosario_argentina">Wiener lab. &middot; Rosario, Argentina</p>
+                    <p class="exp-desc" data-i18n="tl.b3">Desarrollé asistentes basados en modelos de lenguaje para soporte técnico, atención al cliente y consultas sobre productos. Consultaban documentación interna, manuales técnicos, archivos PDF, bases de datos relacionales y buscadores. Los sistemas RAG combinaban búsqueda vectorial, filtros de metadatos y reglas de negocio. También incorporaban datos médicos y técnicos y se integraban con API internas y servicios de autenticación.</p>
+                </div>
+            </article>
+        </div>
+
+        <div class="ledger-block" data-track="aca">
+            <h3 class="ledger-banner"><span class="ledger-banner-dot is-muted" aria-hidden="true"></span><span data-i18n="tl.aca">Académico y docencia</span></h3>
+
+            <article class="exp-row is-current" id="exp-unr-cv">
+                <div class="exp-date" data-i18n="tl.d2">Octubre de 2024 &ndash; actualidad</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t2">Auxiliar de Primera, Visión por Computadora</h4>
+                    <p class="exp-org" data-i18n="ledger.universidad_nacional_de_rosario_rosario_argentina">Universidad Nacional de Rosario &middot; Rosario, Argentina</p>
+                    <p class="exp-desc" data-i18n="tl.b2">Enseño visión por computadora en la Tecnicatura Universitaria en Inteligencia Artificial. Las prácticas combinan fundamentos con Python, PyTorch, OpenCV y Hugging Face Transformers. Desarrollé el sistema de tres etapas que usan los estudiantes y colaboro con el equipo docente en el programa y las evaluaciones.</p>
+                </div>
+            </article>
+
+            <article class="exp-row" id="exp-unr-nlp">
+                <div class="exp-date" data-i18n="tl.d5">Octubre de 2024 &ndash; mayo de 2026</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t5">Auxiliar de Primera, Procesamiento del Lenguaje Natural</h4>
+                    <p class="exp-org" data-i18n="ledger.universidad_nacional_de_rosario_rosario_argentina">Universidad Nacional de Rosario &middot; Rosario, Argentina</p>
+                    <p class="exp-desc" data-i18n="tl.b5">En la misma carrera enseñé los fundamentos del procesamiento del lenguaje natural, representaciones vectoriales, transformadores y modelado del lenguaje aplicado. Preparé materiales y evaluaciones prácticas.</p>
+                </div>
+            </article>
+
+            <article class="exp-row is-edu is-current">
+                <div class="exp-date" data-i18n="tl.d7">2024 &ndash; actualidad</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t7">Licenciatura en Inteligencia Artificial</h4>
+                    <p class="exp-org" data-i18n="tl.c7">Universidad Nacional de Rosario</p>
+                    <p class="exp-desc" data-i18n="tl.b7">Licenciatura en inteligencia artificial en curso. Continuación de la tecnicatura que completé en 2024.</p>
+                </div>
+            </article>
+
+            <article class="exp-row is-edu">
+                <div class="exp-date" data-i18n="tl.d4">2022 &ndash; 2024</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t4">Tecnicatura Universitaria en Inteligencia Artificial</h4>
+                    <p class="exp-org" data-i18n="tl.c7">Universidad Nacional de Rosario</p>
+                    <p class="exp-desc" data-i18n="tl.b4">Tecnicatura en inteligencia artificial con formación en aprendizaje profundo, visión por computadora, procesamiento del lenguaje natural y aplicaciones industriales.</p>
+                </div>
+            </article>
+
+            <article class="exp-row is-edu">
+                <div class="exp-date" data-i18n="tl.d6">2014 &ndash; 2020</div>
+                <div class="exp-detail">
+                    <h4 class="exp-role" data-i18n="tl.t6">Tecnicatura secundaria en electromecánica</h4>
+                    <p class="exp-org" data-i18n="ledger.eetp_n_466_manuel_n_savio_rosario">EETP N&deg; 466 Manuel N. Savio &middot; Rosario, Argentina</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+<section class="sheet wrap" id="skills">
+        <header class="sheet-head">
+            <span class="section-kicker" data-i18n="nav.skills">Tecnologías</span>
+            <div class="sheet-title-block">
+                <h2 class="sheet-title" data-i18n="skills.title">Herramientas que uso</h2>
+            </div>
+        </header>
+
+        <div class="skills-stack">
+            <!-- Row 1: GenAI + ML (both 4 rows, subgrid-aligned band by band) -->
+            <div class="skills-pair grid-safe">
+                <article class="skill-plate">
+                    <div class="skill-plate-head">
+                        <h3 class="skill-plate-title" data-i18n="skills.g1">GenAI y sistemas LLM</h3>
+                        <span class="skill-plate-idx" data-i18n="stack.01_04">01 / 04</span>
+                    </div>
+                    <dl class="skill-dl">
+                        <div class="skill-row">
+                            <dt data-i18n="sk.retrieval">Recuperación</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.rag">RAG</span><span class="term" data-i18n="stack.hybrid_search">Búsqueda híbrida</span><span class="term" data-i18n="project.embeddings">Vectores</span><span class="term" data-i18n="stack.vector_search">Búsqueda vectorial</span><span class="term" data-i18n="stack.chunking_strategies">Segmentación de documentos</span><span class="term" data-i18n="stack.query_rewriting">Reformulación de consultas</span><span class="term" data-i18n="stack.hyde">HyDE</span><span class="term" data-i18n="stack.metadata_filtering">Filtros de metadatos</span><span class="term" data-i18n="stack.cross_encoder_re_ranking">Reordenación con codificador cruzado</span><span class="term" data-i18n="stack.multi_layer_retrieval">Recuperación en varias etapas</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.orch">Orquestación</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.langchain">LangChain</span><span class="term" data-i18n="stack.langgraph">LangGraph</span><span class="term" data-i18n="stack.llamaindex">LlamaIndex</span><span class="term" data-i18n="stack.mcp">MCP</span><span class="term" data-i18n="stack.prompt_orchestration">Coordinación de instrucciones</span><span class="term" data-i18n="stack.context_engineering">Diseño de contexto</span><span class="term" data-i18n="stack.function_calling">Llamadas a funciones</span><span class="term" data-i18n="stack.structured_outputs">Salidas estructuradas</span><span class="term" data-i18n="stack.agentic_workflows">Flujos con agentes</span><span class="term" data-i18n="stack.tool_use">Uso de herramientas</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.rel">Confiabilidad y evaluación</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.evals">Evaluaciones</span><span class="term" data-i18n="stack.ragas">RAGAS</span><span class="term" data-i18n="stack.hallucination_mitigation">Mitigación de alucinaciones</span><span class="term" data-i18n="stack.guardrails">Controles de seguridad</span><span class="term" data-i18n="stack.answer_traceability">Trazabilidad de respuestas</span><span class="term" data-i18n="stack.token_budgeting">Presupuesto de tokens</span><span class="term" data-i18n="stack.semantic_caching">Caché semántica</span><span class="term" data-i18n="stack.feedback_loops">Ciclos de retroalimentación</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.serving">Modelos y serving</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.openai_api">API de OpenAI</span><span class="term" data-i18n="stack.hugging_face">Hugging Face</span><span class="term" data-i18n="stack.openrouter">OpenRouter</span><span class="term" data-i18n="stack.vllm">vLLM</span><span class="term" data-i18n="stack.ollama">Ollama</span><span class="term" data-i18n="stack.streaming_responses">Respuestas en flujo</span></dd>
+                        </div>
+                    </dl>
+                    <p class="skill-receipt" data-i18n="skills.proof1">SynergyX-AI, Datagentra y fastapi-fastmcp-autogen usan representaciones vectoriales, agentes o MCP.</p>
+                </article>
+
+                <article class="skill-plate">
+                    <div class="skill-plate-head">
+                        <h3 class="skill-plate-title" data-i18n="skills.g2">ML, CV y NLP</h3>
+                        <span class="skill-plate-idx" data-i18n="stack.02_04">02 / 04</span>
+                    </div>
+                    <dl class="skill-dl">
+                        <div class="skill-row">
+                            <dt data-i18n="sk.frameworks">Frameworks</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.pytorch">PyTorch</span><span class="term" data-i18n="stack.tensorflow">TensorFlow</span><span class="term" data-i18n="stack.scikit_learn">scikit-learn</span><span class="term" data-i18n="stack.transformers">Transformers</span><span class="term" data-i18n="stack.onnx">ONNX</span><span class="term" data-i18n="stack.numpy">NumPy</span><span class="term" data-i18n="stack.pandas">pandas</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.cv">Visión computacional</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.opencv">OpenCV</span><span class="term" data-i18n="stack.yolo">YOLO</span><span class="term" data-i18n="stack.resnet">ResNet</span><span class="term" data-i18n="stack.vision_transformers">Transformadores visuales</span><span class="term" data-i18n="stack.object_detection">Detección de objetos</span><span class="term" data-i18n="stack.semantic_segmentation">Segmentación semántica</span><span class="term" data-i18n="stack.ocr_document_ai">OCR y análisis de documentos</span><span class="term" data-i18n="stack.data_augmentation">Aumento de datos</span><span class="term" data-i18n="stack.transfer_learning">Aprendizaje por transferencia</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.nlp">NLP</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.spacy">spaCy</span><span class="term" data-i18n="stack.tokenization">Tokenización</span><span class="term" data-i18n="stack.ner">NER</span><span class="term" data-i18n="stack.text_classification">Clasificación de texto</span><span class="term" data-i18n="stack.sentence_embeddings">Vectores de oraciones</span><span class="term" data-i18n="stack.topic_modelling">Modelado de temas</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.eval">Evaluación</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.ndcg_k">NDCG@k</span><span class="term" data-i18n="stack.map">mAP</span><span class="term" data-i18n="stack.precision_recall_f1">Precisión / Exhaustividad / F1</span><span class="term" data-i18n="stack.shap">SHAP</span><span class="term" data-i18n="stack.cross_validation">Validación cruzada</span><span class="term" data-i18n="stack.hyperparameter_tuning">Ajuste de hiperparámetros</span></dd>
+                        </div>
+                    </dl>
+                    <p class="skill-receipt" data-i18n="skills.proof3">Desarrollé el sistema de reconocimiento de razas de perros para mi curso de visión por computadora en la UNR.</p>
+                </article>
+            </div>
+
+            <!-- Row 2: Backend (3 rows) + Infra (4 rows), subgrid-aligned header, bands, and footer -->
+            <div class="skills-pair grid-safe">
+                <article class="skill-plate has-3-rows">
+                    <div class="skill-plate-head">
+                        <h3 class="skill-plate-title" data-i18n="skills.g3">Backend y datos</h3>
+                        <span class="skill-plate-idx" data-i18n="stack.03_04">03 / 04</span>
+                    </div>
+                    <dl class="skill-dl">
+                        <div class="skill-row">
+                            <dt data-i18n="sk.apis">APIs y servicios</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.python">Python</span><span class="term" data-i18n="project.fastapi">FastAPI</span><span class="term" data-i18n="project.pydantic">Pydantic</span><span class="term" data-i18n="stack.uvicorn">Uvicorn</span><span class="term" data-i18n="stack.asyncio">asyncio</span><span class="term" data-i18n="stack.rest_design">Diseño de API REST</span><span class="term" data-i18n="stack.openapi">OpenAPI</span><span class="term" data-i18n="stack.websockets">WebSockets</span><span class="term" data-i18n="stack.sse_streaming">Transmisión por SSE</span><span class="term" data-i18n="stack.background_jobs">Tareas en segundo plano</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.data">Datos y almacenamiento</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.postgresql">PostgreSQL</span><span class="term" data-i18n="project.pgvector">pgvector</span><span class="term" data-i18n="stack.sql">SQL</span><span class="term" data-i18n="stack.sqlalchemy">SQLAlchemy</span><span class="term" data-i18n="stack.alembic">Alembic</span><span class="term" data-i18n="stack.redis">Redis</span><span class="term" data-i18n="stack.chromadb">ChromaDB</span><span class="term" data-i18n="stack.qdrant">Qdrant</span><span class="term" data-i18n="stack.query_optimization">Optimización de consultas</span><span class="term" data-i18n="stack.indexing">Indexación</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.front">Front end</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.html">HTML</span><span class="term" data-i18n="stack.css">CSS</span><span class="term" data-i18n="stack.gradio">Gradio</span><span class="term" data-i18n="stack.streamlit">Streamlit</span></dd>
+                        </div>
+                    </dl>
+                    <p class="skill-receipt" data-i18n="skills.proof2">Datagentra usa SQLite. El proyecto de reconocimiento de razas de perros usa FastAPI y pgvector.</p>
+                </article>
+
+                <article class="skill-plate">
+                    <div class="skill-plate-head">
+                        <h3 class="skill-plate-title" data-i18n="skills.g4">Infra y herramientas</h3>
+                        <span class="skill-plate-idx" data-i18n="stack.04_04">04 / 04</span>
+                    </div>
+                    <dl class="skill-dl">
+                        <div class="skill-row">
+                            <dt data-i18n="sk.deploy">Contenedores y deploy</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.docker">Docker</span><span class="term" data-i18n="stack.docker_compose">Docker Compose</span><span class="term" data-i18n="stack.health_checks">Comprobaciones de estado</span><span class="term" data-i18n="stack.cloudflare_workers">Cloudflare Workers</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.ci">Plataforma y CI</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.git">Git</span><span class="term" data-i18n="stack.github_actions">GitHub Actions</span><span class="term" data-i18n="stack.linux">Linux</span><span class="term" data-i18n="stack.bash">Bash</span><span class="term" data-i18n="stack.uv">uv</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.obs">Observabilidad</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.opentelemetry">OpenTelemetry</span><span class="term" data-i18n="stack.structured_logging">Registros estructurados</span><span class="term" data-i18n="stack.metrics">Métricas</span><span class="term" data-i18n="stack.tracing">Trazas</span></dd>
+                        </div>
+                        <div class="skill-row">
+                            <dt data-i18n="sk.dev">Herramientas del día a día</dt>
+                            <dd class="term-list"><span class="term" data-i18n="stack.claude_code">Claude Code</span><span class="term" data-i18n="stack.cursor">Cursor</span><span class="term" data-i18n="stack.vs_code">VS Code</span><span class="term" data-i18n="stack.jupyter">Jupyter</span><span class="term" data-i18n="stack.colab">Colab</span><span class="term" data-i18n="stack.postman">Postman</span></dd>
+                        </div>
+                    </dl>
+                    <p class="skill-receipt" data-i18n="skills.proof4">El asistente de este sitio corre en un Cloudflare Worker.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+<section class="sheet wrap" id="chat">
+    <header class="sheet-head reveal">
+        <span class="section-kicker" data-i18n="chat.label">Asistente</span>
+        <div class="sheet-title-block">
+            <h2 class="sheet-title" data-i18n="chat.title">Hablá con mi asistente</h2>
+            <p class="sheet-desc" data-i18n="chat.desc">Puedes preguntar por mi trabajo, mis proyectos o mis clases en la UNR, o elegir una de las preguntas de abajo.</p>
+        </div>
+    </header>
+    <figure class="chat-frame reveal reveal-delay-1" aria-labelledby="chatFigureLabel">
+            <div class="loading-overlay hidden" id="loadingOverlay" hidden>
+                <div class="loader" aria-hidden="true"></div>
+                <div class="loader-text" data-i18n="chat.loading">Cargando modelos…</div>
+            </div>
+
+            <div class="chat-toolbar">
+                <div class="chat-toolbar-left">
+                    <span class="fig-label" id="chatFigureLabel" data-i18n="chat.figure">FIG 06 &middot; ASISTENTE</span>
+                    <span class="chat-agent-id" data-i18n="chat.agent">constantino-ai</span>
+                </div>
+                <div class="chat-toolbar-right">
+                    <button type="button" class="toolbar-btn" id="advancedBtn" aria-expanded="false" aria-controls="advancedPanel">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span data-i18n="chat.model">Modelo</span>
+                    </button>
+                    <button type="button" class="toolbar-btn" id="clearBtn" data-i18n="chat.clear">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="advanced-panel" id="advancedPanel" hidden>
+                <div class="model-select-wrapper">
+                    <label class="visually-hidden" for="providerSelect" data-i18n="chat.provider">Proveedor del modelo</label>
+                    <select class="model-select" id="providerSelect">
+                        <option value="" data-i18n="chat.providerPrompt">Proveedor…</option>
+                    </select>
+                    <label class="visually-hidden" for="modelSelectEl" data-i18n="chat.modelLabel">Modelo de lenguaje</label>
+                    <select class="model-select" id="modelSelectEl">
+                        <option value="" data-i18n="chat.modelPrompt">Modelo…</option>
+                    </select>
+                </div>
+                <div class="advanced-status-row">
+                    <p class="advanced-hint" id="modelsStatus" role="status"></p>
+                    <button type="button" class="toolbar-btn retry-btn" id="retryModelsBtn" data-i18n="chat.retry" hidden>Reintentar</button>
+                </div>
+                <input type="hidden" id="selectedModel" value="">
+            </div>
+
+            <div class="chat-log-wrap">
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="off" aria-label="Conversación con el asistente" data-i18n-attr="aria-label:chat.log" tabindex="0">
+                    <div class="message assistant">
+                        <div class="message-header">
+                            <div class="msg-avatar" aria-hidden="true">CF</div>
+                            <span class="msg-label" data-i18n="chat.assistant">Asistente</span>
+                        </div>
+                        <div class="msg-body" data-i18n="chat.greeting">Hola, soy el asistente de Constantino. ¿Qué te gustaría saber sobre él?</div>
+                    </div>
+                </div>
+                <button type="button" class="chat-jump-btn" id="jumpLatestBtn" hidden>
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                    <span data-i18n="chat.jumpLatest">Ir al último mensaje</span>
+                </button>
+                <div class="visually-hidden" id="chatLiveStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+            </div>
+
+            <noscript>
+                <p class="chat-noscript" data-i18n-html="chat.noscript">Se necesita JavaScript para usar el asistente interactivo. Podés contactar a Constantino directamente desde la <a href="#contact">sección de contacto</a>.</p>
+            </noscript>
+
+            <div class="chat-suggestions" id="chatSuggestions">
+                <button type="button" class="suggestion" data-i18n="chat.s1">¿En qué trabaja en Apple?</button>
+                <button type="button" class="suggestion" data-i18n="chat.s2">¿Cómo arma RAG para producción?</button>
+                <button type="button" class="suggestion" data-i18n="chat.s3">¿Qué enseña en la UNR?</button>
+                <button type="button" class="suggestion" data-i18n="chat.s4">¿Está abierto a relocarse?</button>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="chat-input-row">
+                    <label class="visually-hidden" for="userInput" data-i18n="chat.inputLabel">Tu pregunta</label>
+                    <textarea class="chat-input" id="userInput" rows="1" placeholder="Escribí tu pregunta…" data-i18n-attr="placeholder:chat.placeholder"></textarea>
+                    <button type="button" class="send-btn" id="sendBtn" aria-label="Enviar mensaje" data-i18n-attr="aria-label:chat.send"><span data-i18n="chat.submit">Enviar</span>
+                    </button>
+                </div>
+            </div>
+    </figure>
+</section>
+
+<section class="sheet wrap" id="contact">
+        <header class="sheet-head">
+            <span class="section-kicker" data-i18n="nav.contact">Contacto</span>
+            <div class="sheet-title-block">
+                <h2 class="sheet-title" data-i18n="ct.title">Contacto</h2>
+            </div>
+        </header>
+
+        <div class="contact-plate grid-safe">
+            <div class="contact-copy">
+                <p class="contact-desc" data-i18n="ct.desc">Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend.</p>
+            </div>
+            <div class="contact-links">
+                <a href="https://www.linkedin.com/in/constantinoferrucci" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="contact.linkedin">LinkedIn &#8599;</a>
+                <a href="https://github.com/TinoFerrucci" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="project.github">GitHub &#8599;</a>
+                <a href="../assets/cv/Constantino_Ferrucci_CV.pdf" class="btn btn-secondary" download data-i18n="cmd.cv">Descargar CV</a>
+                <a href="mailto:constantinoferrucci@gmail.com" class="btn btn-secondary">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span data-i18n="ct.email">Escribime</span>
+            </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-foot">
+    <div class="wrap foot-inner">
+        <span><span data-i18n="ft.made">Hecho por</span> Constantino Ferrucci &middot; <span data-i18n="ft.loc">Montevideo, Uruguay</span></span>
+        <div class="foot-links">
+            <a href="https://github.com/TinoFerrucci" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+            <a href="https://www.linkedin.com/in/constantinoferrucci" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+        </div>
+    </div>
+</footer>
+
+<dialog class="cmdk" id="cmdk" aria-labelledby="cmdkLabel">
+    <div class="cmdk-panel">
+        <h2 class="visually-hidden" id="cmdkLabel" data-i18n="cmd.title">Paleta de comandos</h2>
+        <div class="cmdk-search">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <label class="visually-hidden" for="cmdkInput" data-i18n="cmd.inputLabel">Buscar comandos</label>
+            <input type="text" id="cmdkInput" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-autocomplete="list"
+                   placeholder="Ir a una sección, preguntar algo, cambiar el tema…"
+                   data-i18n-attr="placeholder:cmd.placeholder">
+            <button type="button" class="cmdk-esc" id="cmdkClose" aria-label="Cerrar paleta de comandos" data-i18n-attr="aria-label:cmd.closeBtn"><span data-i18n="cmd.closeAction">Cerrar</span></button>
+        </div>
+        <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Resultados" data-i18n-attr="aria-label:cmd.results"></ul>
+        <div class="cmdk-foot">
+            <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmd.nav">moverse</span></span>
+            <span><kbd>&crarr;</kbd> <span data-i18n="cmd.run">ejecutar</span></span>
+            <span><kbd>esc</kbd> <span data-i18n="cmd.close">cerrar</span></span>
+        </div>
+    </div>
+</dialog>
+
+<button type="button" class="to-top" id="toTop" aria-label="Volver arriba" data-i18n-attr="aria-label:a11y.top">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
