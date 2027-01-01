@@ -99,3 +99,7 @@ It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
 - **Worker** — deployed separately to Cloudflare; the frontend reaches it
   through `WORKER_URL` in `assets/js/app.js` and tolerates pre-streaming
   Workers by branching on the response `content-type`.
+  It needs two bindings: `OPENROUTER_API_KEY`, stored as a secret, and
+  `RATE_LIMITER`, set to 10 chat requests per minute per IP address. Without
+  `RATE_LIMITER` the chat still works but has no limit, so keep it when
+  redeploying. `ALLOWED_MODELS` is optional.
