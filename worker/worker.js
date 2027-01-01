@@ -12,6 +12,7 @@ const MAX_MODEL_ID_CHARS = 200;
 const MODEL_ID_PATTERN = /^[\w.:\/-]+$/;
 const ALLOWED_ORIGINS = new Set([
   'https://constantinoferrucci.com.ar',
+  'https://portfolio.lab.constantinoferrucci.com.ar',
   'http://localhost:5500',
   'http://127.0.0.1:5500'
 ]);
