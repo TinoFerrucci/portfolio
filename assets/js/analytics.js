@@ -1,5 +1,5 @@
 // Private visit statistics (Umami, self-hosted). No cookies, no personal data:
-// message and question text is never sent. See "Analytics" in README.md.
+// message and question text is never sent here. See "Analytics" in README.md.
 (function () {
     'use strict';
     const SITE = 'constantinoferrucci.com.ar';

@@ -25,7 +25,8 @@ Live: <https://constantinoferrucci.com.ar/>
 │   ├── fonts/                 Self-hosted variable fonts (latin subset)
 │   ├── cv/                    Downloadable CV
 │   └── og/                    Social preview image + the page that renders it
-└── worker/worker.js           Cloudflare Worker: /models and /chat endpoints
+├── tests/worker.test.mjs      Worker tests: node --test tests/worker.test.mjs
+└── worker/worker.js           Cloudflare Worker: /models, /chat and /contact endpoints
 ```
 
 `index.html` and `CNAME` live at the root because GitHub Pages serves the
@@ -98,7 +99,7 @@ It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
 `assets/js/analytics.js` loads a self-hosted Umami from `/stats/`, which only the
 home lab server provides: on the GitHub Pages fallback nothing is measured and
 the site works the same. It uses no cookies, respects "Do Not Track", and never
-sends what a visitor writes. It runs only on `constantinoferrucci.com.ar`.
+sends what a visitor writes (assistant conversations are stored separately, see below). It runs only on `constantinoferrucci.com.ar`.
 
 | Event | When | Data |
 |---|---|---|
@@ -109,6 +110,20 @@ sends what a visitor writes. It runs only on `constantinoferrucci.com.ar`.
 | `contact-sent` | A contact message was delivered | `source`, `lang` |
 
 Open the site once with `?stats=off` to stop counting a browser, `?stats=on` to undo it.
+
+## Stored conversations
+
+The assistant's conversations are stored to improve it, and the notice above the
+chat says so. Each turn keeps the question, the reply, the model and its usage.
+
+- Email addresses and contact drafts are removed before storing. No IP address,
+  location or account is kept, and the Worker's invocation logs stay off. A random id, held in memory until
+  the page closes or the chat is cleared, groups the turns of one chat.
+- The Worker stores a turn only when the page sends that id. With "Do Not Track"
+  or `?stats=off` it does not.
+- Turns are encrypted in the Worker with a public key; the private key is not in
+  Cloudflare. A private server collects and deletes them.
+- Change the notice (`chat.notice`, in both languages) before changing what is stored.
 
 ## Deployment
 
@@ -121,7 +136,8 @@ Open the site once with `?stats=off` to stop counting a browser, `?stats=on` to 
   It needs two bindings: `OPENROUTER_API_KEY`, stored as a secret, and
   `RATE_LIMITER`, set to 10 chat requests per minute per IP address. Without
   `RATE_LIMITER` the chat still works but has no limit, so keep it when
-  redeploying. `ALLOWED_MODELS` is optional.
+  redeploying. `ALLOWED_MODELS` is optional. `CHATS` (D1) and `CHATS_KEY` (RSA
+  public key) store conversations; without them nothing is stored.
 - **Contact messages** — `POST /contact` emails the owner. It needs
   `CONTACT_EMAIL`, a `send_email` binding pinned to the owner's address, and
   `CONTACT_LIMITER`, set to 3 messages per minute per IP address. The assistant

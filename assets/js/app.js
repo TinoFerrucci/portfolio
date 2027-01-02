@@ -269,7 +269,7 @@ const I18N = {
         'nav.lang': 'ES — Cambiar a español', 'nav.langShort': 'ES',
         'nav.langHref': '/es/', 'nav.langCode': 'es',
         'pr.p3case': 'Read the case study <span aria-hidden="true">&rarr;</span>', 'pr.p3caseHref': '/projects/datagentra/',
-        'chat.notice': 'Messages and chat history are sent through OpenRouter to the selected AI provider. Do not include confidential information. Clearing the chat removes it from this page only.',
+        'chat.notice': 'Conversations are stored to improve this assistant, and sent through OpenRouter to the selected AI provider. Do not share sensitive information. Clearing the chat removes it from this page only.',
         'chat.noscript': 'JavaScript is required to use the interactive assistant. You can reach Constantino directly via the <a href="#contact">contact section</a>.',
         'nav.themeLight': 'Switch to light theme', 'nav.themeDark': 'Switch to dark theme',
 
@@ -690,7 +690,7 @@ const I18N = {
         'nav.lang': 'EN — Switch to English', 'nav.langShort': 'EN',
         'nav.langHref': '/', 'nav.langCode': 'en',
         'pr.p3case': 'Leé el caso de estudio <span aria-hidden="true">&rarr;</span>', 'pr.p3caseHref': '/es/projects/datagentra/',
-        'chat.notice': 'Los mensajes y el historial del chat se envían a través de OpenRouter al proveedor de IA seleccionado. No incluyas información confidencial. Al borrar el chat, el historial solo se elimina de esta página.',
+        'chat.notice': 'Las conversaciones se guardan para mejorar el asistente y se envían a través de OpenRouter al proveedor de IA seleccionado. No compartas datos sensibles. Al borrar el chat, el historial solo se elimina de esta página.',
         'chat.noscript': 'Se necesita JavaScript para usar el asistente interactivo. Podés contactar a Constantino directamente desde la <a href="#contact">sección de contacto</a>.',
         'nav.themeLight': 'Cambiar a tema claro', 'nav.themeDark': 'Cambiar a tema oscuro',
 
@@ -1294,6 +1294,18 @@ const SCROLL_BOTTOM_THRESHOLD_PX = 48;
 
 let conversationTurns = [];
 let conversationGen = 0;
+let conversationId = newConversationId();
+
+// Groups the stored turns of one chat. It lives in memory and identifies nobody.
+// Without it the Worker stores nothing: that is how "Do Not Track" and ?stats=off opt out.
+function newConversationId() {
+    try {
+        if (navigator.doNotTrack === '1' || localStorage.getItem('umami.disabled')) return undefined;
+        return crypto.randomUUID();
+    } catch {
+        return undefined;
+    }
+}
 let nextTurnId = 1;
 let isSending = false;
 let activeSendToken = 0;
@@ -1853,6 +1865,7 @@ function clearConversation() {
     isSending = false;
     setBusy(false);
     conversationTurns = [];
+    conversationId = newConversationId();
     chatMessagesEl.innerHTML = greetingHTML();
     stickToBottom = true;
     jumpLatestBtn.hidden = true;
@@ -1980,7 +1993,7 @@ async function sendMessage() {
         const response = await fetch(`${WORKER_URL}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true, contact_drafts: true }),
+            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true, contact_drafts: true, conversation: conversationId }),
             signal: controller.signal
         });
 
