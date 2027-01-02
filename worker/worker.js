@@ -2,6 +2,7 @@
 // Optional ALLOWED_MODELS: comma-separated model IDs for chat and the picker.
 // Contact form: CONTACT_EMAIL (send_email binding pinned to the owner's address)
 // and CONTACT_LIMITER (per-client quota). Without either, /contact answers 503.
+// Stored conversations: CHATS (D1) and CHATS_KEY (RSA public key). Without either, nothing is stored.
 // If ALLOWED_MODELS is unset or empty, the full catalog is returned and chat validates ID syntax only.
 const MAX_REQUEST_BYTES = 64 * 1024;
 const MAX_MESSAGES = 40;
@@ -14,6 +15,12 @@ const MAX_MODEL_ID_CHARS = 200;
 const CONTACT_TO = 'constantinoferrucci@gmail.com';
 const CONTACT_FROM = { email: 'portfolio@constantinoferrucci.com.ar', name: 'Portfolio' };
 const EMAIL_PATTERN = /^[^\s@<>",;:\\()[\]]+@[^\s@<>",;:\\()[\]]+\.[^\s@<>",;:\\()[\]]+$/;
+const CONVERSATION_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+// The only page that tells visitors their conversation is stored.
+const STORED_ORIGIN = 'https://constantinoferrucci.com.ar';
+const DRAFT_MARKER = '[[CONTACT_DRAFT]]';
+const EMAIL_IN_TEXT = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+const MAX_REPLY_CHARS = 32_000;
 const MODEL_ID_PATTERN = /^[\w.:\/-]+$/;
 const ALLOWED_ORIGINS = new Set([
   'https://constantinoferrucci.com.ar',
@@ -239,7 +246,66 @@ function chatPayload(body, allowedModels) {
   };
 }
 
-async function callProvider(env, payload, headers) {
+const base64 = buffer => btoa(Array.from(new Uint8Array(buffer), byte => String.fromCharCode(byte)).join(''));
+
+// Contact details go by email, not into the stored conversations.
+const redact = text => text.replace(EMAIL_IN_TEXT, email => email === CONTACT_TO ? email : '[email]');
+
+// Only the owner's private key, which is not in Cloudflare, can read a stored turn.
+async function encryptRecord(record, publicKey) {
+  const spki = Uint8Array.from(atob(publicKey), char => char.charCodeAt(0));
+  const rsa = await crypto.subtle.importKey('spki', spki, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, new TextEncoder().encode(JSON.stringify(record)));
+  const key = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsa, await crypto.subtle.exportKey('raw', aes));
+  return { key: base64(key), iv: base64(iv), body: base64(body) };
+}
+
+// Collects one turn: the question and the reply as it is relayed. The page sends
+// a conversation id only when it shows the notice, so older cached pages and
+// visitors who opted out are never stored. No IP address or location is kept.
+function createRecorder(env, origin, body, payload) {
+  if (!env.CHATS || !env.CHATS_KEY || origin !== STORED_ORIGIN
+    || typeof body.conversation !== 'string' || !CONVERSATION_PATTERN.test(body.conversation)) return null;
+  const started = Date.now();
+  const visitorTurns = payload.messages.filter(message => message.role === 'user');
+  let answer = '', usage = null, model = payload.model, finished = false;
+
+  const read = data => {
+    if (data?.model) model = data.model;
+    if (data?.usage) usage = data.usage;
+    const choice = data?.choices?.[0];
+    const text = choice?.delta?.content ?? choice?.message?.content;
+    if (typeof text === 'string') answer = (answer + text).slice(0, MAX_REPLY_CHARS);
+    if (choice?.finish_reason) finished = true;
+  };
+  const line = text => {
+    if (!text.startsWith('data:')) return;
+    try { read(JSON.parse(text.slice(5))); } catch { /* "[DONE]" or a partial event */ }
+  };
+  return {
+    read,
+    async save(stream) {
+      try {
+        // Read whole, natively: touching every chunk in JavaScript costs too much CPU.
+        // If the provider fails halfway, the question is still stored.
+        if (stream) (await new Response(stream).text().catch(() => '')).split('\n').forEach(line);
+        const sealed = await encryptRecord({
+          conversation: body.conversation, turn: visitorTurns.length, question: redact(visitorTurns.at(-1)?.content ?? ''),
+          answer: redact(answer.split(DRAFT_MARKER)[0].trim()), model, usage, finished, started, ended: Date.now()
+        }, env.CHATS_KEY);
+        await env.CHATS.prepare('INSERT INTO chat (id, created_at, key, iv, body) VALUES (?, ?, ?, ?, ?)')
+          .bind(crypto.randomUUID(), new Date().toISOString(), sealed.key, sealed.iv, sealed.body).run();
+      } catch (error) {
+        // The visitor's chat never depends on this. Log no content.
+        console.error('chat store failed', error?.name);
+      }
+    }
+  };
+}
+
+async function callProvider(env, payload, headers, recorder, ctx) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   let streaming = false;
@@ -257,13 +323,16 @@ async function callProvider(env, payload, headers) {
     if (payload?.stream && res.ok && res.body && res.headers.get('Content-Type')?.includes('text/event-stream')) {
       // Keep the deadline across the stream. After headers commit, an abort ends
       // the stream; HTTP cannot replace the already-sent 200 with a 504.
-      const relay = new TransformStream();
+      // Cloudflare's identity stream moves bytes without running JavaScript.
+      const relay = new (globalThis.IdentityTransformStream ?? TransformStream)();
+      const [visitor, copy] = recorder ? res.body.tee() : [res.body];
       const response = new Response(relay.readable, {
         headers: { ...headers, 'Content-Type': 'text/event-stream; charset=utf-8',
           'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' }
       });
-      res.body.pipeTo(relay.writable, { signal: controller.signal })
+      visitor.pipeTo(relay.writable, { signal: controller.signal })
         .catch(() => {}).finally(() => clearTimeout(timer));
+      if (recorder) ctx.waitUntil(recorder.save(copy));
       streaming = true;
       return response;
     }
@@ -280,6 +349,10 @@ async function callProvider(env, payload, headers) {
       return jsonResponse(data, res.status, headers);
     }
     if (!Array.isArray(data?.choices)) return errorResponse('Invalid model response', 502, headers);
+    if (recorder) {
+      recorder.read(data);
+      ctx.waitUntil(recorder.save());
+    }
     return jsonResponse(data, res.status, headers);
   } catch {
     return controller.signal.aborted
@@ -362,7 +435,7 @@ async function sendContact(request, env, headers) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin');
     const headers = { Vary: 'Origin' };
     if (origin !== null) {
@@ -401,13 +474,15 @@ export default {
         return errorResponse('Chat temporarily unavailable', 503, headers);
       }
     }
-    let payload;
+    let payload, recorder;
     try {
-      payload = chatPayload(await readChatBody(request), configuredModels(env));
+      const body = await readChatBody(request);
+      payload = chatPayload(body, configuredModels(env));
+      recorder = createRecorder(env, origin, body, payload);
     } catch (error) {
       if (error instanceof InputError) return errorResponse(error.message, error.status, headers);
       throw error;
     }
-    return callProvider(env, payload, headers);
+    return callProvider(env, payload, headers, recorder, ctx);
   }
 };
