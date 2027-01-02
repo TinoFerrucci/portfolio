@@ -296,6 +296,34 @@ function contactField(body, key, max) {
   return value;
 }
 
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = text => text.replace(/[&<>"']/g, char => HTML_ENTITIES[char]);
+
+// The site's light palette, in tables and inline styles because mail clients
+// ignore most CSS. Visitor text is always escaped.
+function contactEmailHtml({ name, email, message, source }) {
+  const mono = "font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:18px";
+  const sans = "font-family:Inter,-apple-system,'Segoe UI',Arial,sans-serif";
+  const label = `${mono};letter-spacing:.06em;text-transform:uppercase;color:#5c5951`;
+  const reply = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: tu mensaje en mi portfolio')}`;
+  const body = escapeHtml(message).replace(/\r\n?|\n/g, '<br>');
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#f6f5f1">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f6f5f1"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border-collapse:separate;background:#fcfbf8;border:1px solid #b4b2ae">
+<tr><td style="padding:16px 24px;border-bottom:3px solid #c44414;${mono};font-size:15px;color:#1a1915"><b>CF</b><span style="color:#5c5951">.dev</span></td></tr>
+<tr><td bgcolor="#eeece6" style="padding:12px 24px;border-bottom:1px solid #dad9d5;${mono};letter-spacing:.06em;text-transform:uppercase;color:#a4360d"><b>Mensaje nuevo</b> <span style="color:#5c5951">&middot; ${source}</span></td></tr>
+<tr><td style="padding:24px 24px 0;${sans}"><div style="${label}">De</div>
+<div style="padding-top:4px;font-size:22px;line-height:28px;font-weight:700;color:#1a1915;word-break:break-word">${escapeHtml(name)}</div>
+<a href="${reply}" style="font-size:14px;line-height:22px;color:#a4360d;word-break:break-all">${escapeHtml(email)}</a></td></tr>
+<tr><td style="padding:24px 24px 0;${sans}"><div style="${label}">Mensaje</div>
+<div style="margin-top:8px;padding:16px;background:#eeece6;border-left:3px solid #c44414;font-size:16px;line-height:26px;color:#1a1915;word-break:break-word">${body}</div></td></tr>
+<tr><td style="padding:24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#c44414" style="border-radius:2px"><a href="${reply}" style="display:inline-block;padding:13px 20px;${mono};font-weight:600;color:#ffffff;text-decoration:none">Responder</a></td></tr></table></td></tr>
+<tr><td style="padding:14px 24px;border-top:1px solid #dad9d5;${mono};color:#5c5951">Enviado desde <a href="https://constantinoferrucci.com.ar" style="color:#5c5951">constantinoferrucci.com.ar</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 async function sendContact(request, env, headers) {
   if (!env.CONTACT_EMAIL || !env.CONTACT_LIMITER) return errorResponse('Contact is not configured', 503, headers);
   try {
@@ -323,7 +351,8 @@ async function sendContact(request, env, headers) {
       from: CONTACT_FROM,
       replyTo: { email, name },
       subject: `Portfolio: mensaje de ${name}`,
-      text: `${message}\n\n--\n${name} <${email}>\nEnviado desde el ${source} de tu portfolio. Al responder, le escribis a esta persona.`
+      text: `${message}\n\n--\n${name} <${email}>\nEnviado desde el ${source} de tu portfolio. Al responder, le escribis a esta persona.`,
+      html: contactEmailHtml({ name, email, message, source })
     });
   } catch (error) {
     console.error('contact send failed', error?.code, error?.message);
