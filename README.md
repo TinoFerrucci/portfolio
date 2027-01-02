@@ -84,14 +84,31 @@ It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
   dark comes from `prefers-color-scheme` plus an explicit `[data-theme]`
   override, so both paths stay in sync. Tokens first (`--font-mono` for
   mono), no magic numbers, `prefers-reduced-motion` respected.
-- **Scripts** live only in `assets/js/app.js`, loaded at the end of
-  `<body>`. Chat markdown deps (marked + DOMPurify) load lazily on first
+- **Scripts** live in `assets/js/app.js`, loaded at the end of `<body>`;
+  `assets/js/analytics.js` only measures visits. Chat markdown deps (marked + DOMPurify) load lazily on first
   chat intent via `ensureChatDeps()`; rendering falls back to escaped
   plain text until they arrive.
 - **Copy honesty:** contractor wording everywhere ("contractor via TCS",
   never Apple FTE); project claims limited to what the repos show.
 - **Fonts are self-hosted.** One variable `.woff2` per family, no
   `unicode-range` (single local file: it saves nothing). Max 3 preloads.
+
+## Analytics
+
+`assets/js/analytics.js` loads a self-hosted Umami from `/stats/`, which only the
+home lab server provides: on the GitHub Pages fallback nothing is measured and
+the site works the same. It uses no cookies, respects "Do Not Track", and never
+sends what a visitor writes. It runs only on `constantinoferrucci.com.ar`.
+
+| Event | When | Data |
+|---|---|---|
+| `section-view`, `section-read`, `section-long-read` | A section was at mid-screen for 1, 10 or 30 seconds in total | `section`, `lang` |
+| `item-view`, `item-read`, `item-long-read` | The same for each project and job | `item`, `lang` |
+| `click` | Any link or button | `target`, `section`, `lang` |
+| `assistant-question` | A question was sent to the assistant | `lang` |
+| `contact-sent` | A contact message was delivered | `source`, `lang` |
+
+Open the site once with `?stats=off` to stop counting a browser, `?stats=on` to undo it.
 
 ## Deployment
 

@@ -53,7 +53,10 @@
             if (ref.origin === location.origin && ref.pathname.indexOf('/es/') === 0) return;
         } catch (e) { /* no or invalid referrer */ }
         if (!pref) pref = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
-        if (pref === 'es') location.replace(new URL('es/', location.href).href.replace(/#.*$/, '') + location.hash);
+        if (pref !== 'es') return;
+        // The redirect hides where the visitor came from: keep it for the statistics.
+        try { if (document.referrer) sessionStorage.setItem('entryReferrer', document.referrer); } catch (e) { /* storage blocked */ }
+        location.replace(new URL('es/', location.href).href.replace(/[?#].*$/, '') + location.search + location.hash);
     })();
     // Applied before first paint: no flash of the wrong theme on reload.
     (function () {
@@ -1116,5 +1119,6 @@
 </button>
 
 <script src="../assets/js/app.js"></script>
+<script src="../assets/js/analytics.js" defer></script>
 </body>
 </html>

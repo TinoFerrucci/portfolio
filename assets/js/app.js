@@ -1469,6 +1469,11 @@ const chatLiveStatusEl = document.getElementById('chatLiveStatus');
 const CONTACT_MARKER = '[[CONTACT_DRAFT]]';
 const contactFormEl = document.getElementById('contactForm');
 
+// Tells assets/js/analytics.js about results; never pass what the visitor wrote.
+function reportStat(name, data) {
+    document.dispatchEvent(new CustomEvent('site:track', { detail: { name, data } }));
+}
+
 function bindContactForm(form, source) {
     const button = form.querySelector('button[type="submit"]');
     const status = form.querySelector('.contact-status');
@@ -1490,6 +1495,7 @@ function bindContactForm(form, source) {
                 signal: AbortSignal.timeout(20_000)
             });
             sent = response.ok;
+            if (sent) reportStat('contact-sent', { source });
             if (sent) report('cf.sent', false);
             else report(response.status === 429 ? 'cf.limit' : response.status === 400 ? 'cf.invalid' : 'cf.err', true);
         } catch {
@@ -1924,6 +1930,7 @@ async function sendMessage() {
 
         suggestionsEl.classList.add('hidden');
         addMessage('user', userInput, { forceScroll: true });
+        reportStat('assistant-question', {});
         if (userInputEl.value === rawDraft) {
             userInputEl.value = '';
             userInputEl.style.height = 'auto';
@@ -2419,12 +2426,12 @@ function buildCommands() {
         ['nav.skills', '#skills'], ['nav.exp', '#experience'],
         ['nav.projects', '#projects'], ['nav.contact', '#contact']
     ].map(([key, hash]) => ({
-        group: t('cmd.gNav'), icon: 'section', label: t(key), movesFocus: true,
+        group: t('cmd.gNav'), icon: 'section', label: t(key), stat: `/${hash}`, movesFocus: true,
         run: () => goTo(hash)
     }));
 
-    const ask = ['chat.s1', 'chat.s2', 'chat.s3', 'chat.s4'].map(key => ({
-        group: t('cmd.gAsk'), icon: 'ask', label: t(key), movesFocus: true,
+    const ask = ['chat.s1', 'chat.s2', 'chat.s3', 'chat.s4'].map((key, i) => ({
+        group: t('cmd.gAsk'), icon: 'ask', label: t(key), stat: `Assistant: suggestion ${i + 1}`, movesFocus: true,
         run: () => askAssistant(t(key))
     }));
 
@@ -2438,13 +2445,13 @@ function buildCommands() {
     ];
 
     const links = [
-        { group: t('cmd.gLinks'), icon: 'cv', label: t('cmd.cv'),
+        { group: t('cmd.gLinks'), icon: 'cv', label: t('cmd.cv'), stat: 'Download CV',
           run: () => { const a = document.createElement('a'); a.href = '/assets/cv/Constantino_Ferrucci_CV.pdf'; a.download = ''; a.click(); } },
-        { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.github'),
+        { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.github'), stat: 'github.com/TinoFerrucci',
           run: () => window.open('https://github.com/TinoFerrucci', '_blank', 'noopener') },
-        { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.linkedin'),
+        { group: t('cmd.gLinks'), icon: 'link', label: t('cmd.linkedin'), stat: 'linkedin.com/in/constantinoferrucci',
           run: () => window.open('https://www.linkedin.com/in/constantinoferrucci', '_blank', 'noopener') },
-        { group: t('cmd.gLinks'), icon: 'mail', label: t('cmd.email'),
+        { group: t('cmd.gLinks'), icon: 'mail', label: t('cmd.email'), stat: 'Email',
           run: () => { window.location.href = 'mailto:constantinoferrucci@gmail.com'; } }
     ];
 
@@ -2538,6 +2545,7 @@ function closeCmdk({ restoreFocus = true } = {}) {
 function runCmdk(i) {
     const cmd = cmdkMatches[i];
     if (!cmd) return;
+    if (cmd.stat) reportStat('click', { target: cmd.stat, section: 'cmdk' });
     closeCmdk({ restoreFocus: !cmd.movesFocus });
     cmd.run();
 }
