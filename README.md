@@ -55,7 +55,7 @@ table into `es/index.html` (head metadata comes from the `meta.*` keys). The
 EN/ES toggle stores the choice and navigates to the other URL; the English
 page sends readers who chose Spanish (or whose browser is Spanish on a first
 visit) to `/es/` before first paint. The in-page assistant talks to the
-Cloudflare Worker (`/models` and `/chat`), streams responses, and falls back
+Cloudflare Worker (`/models`, `/chat` and `/contact`), streams responses, and falls back
 to buffered JSON when streaming is unavailable.
 
 ## Local development
@@ -95,7 +95,9 @@ It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
 
 ## Deployment
 
-- **Site** — GitHub Pages publishes automatically on every push to `main`.
+- **Site** — the home lab server checks `main` every two minutes and publishes
+  it through a Cloudflare Tunnel. GitHub Pages still builds every push and is the
+  manual fallback; keep the `CNAME` file.
 - **Worker** — deployed separately to Cloudflare; the frontend reaches it
   through `WORKER_URL` in `assets/js/app.js` and tolerates pre-streaming
   Workers by branching on the response `content-type`.
@@ -103,3 +105,7 @@ It fails if any `data-i18n` key used in `index.html` is missing from `ES`.
   `RATE_LIMITER`, set to 10 chat requests per minute per IP address. Without
   `RATE_LIMITER` the chat still works but has no limit, so keep it when
   redeploying. `ALLOWED_MODELS` is optional.
+- **Contact messages** — `POST /contact` emails the owner. It needs
+  `CONTACT_EMAIL`, a `send_email` binding pinned to the owner's address, and
+  `CONTACT_LIMITER`, set to 3 messages per minute per IP address. The assistant
+  only drafts a message; the visitor reviews and sends it.

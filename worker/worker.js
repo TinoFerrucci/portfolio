@@ -1,6 +1,8 @@
 // Optional Cloudflare rate-limit binding: RATE_LIMITER (per-client chat quota).
 // Optional ALLOWED_MODELS: comma-separated model IDs for chat and the picker.
-// If unset or empty, the full catalog is returned and chat validates ID syntax only.
+// Contact form: CONTACT_EMAIL (send_email binding pinned to the owner's address)
+// and CONTACT_LIMITER (per-client quota). Without either, /contact answers 503.
+// If ALLOWED_MODELS is unset or empty, the full catalog is returned and chat validates ID syntax only.
 const MAX_REQUEST_BYTES = 64 * 1024;
 const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 8_000;
@@ -9,6 +11,9 @@ const MAX_OUTPUT_TOKENS = 1_024;
 const UPSTREAM_TIMEOUT_MS = 45_000;
 const DEFAULT_MODEL = 'openai/gpt-5.6-terra';
 const MAX_MODEL_ID_CHARS = 200;
+const CONTACT_TO = 'constantinoferrucci@gmail.com';
+const CONTACT_FROM = { email: 'portfolio@constantinoferrucci.com.ar', name: 'Portfolio' };
+const EMAIL_PATTERN = /^[^\s@<>",;:\\()[\]]+@[^\s@<>",;:\\()[\]]+\.[^\s@<>",;:\\()[\]]+$/;
 const MODEL_ID_PATTERN = /^[\w.:\/-]+$/;
 const ALLOWED_ORIGINS = new Set([
   'https://constantinoferrucci.com.ar',
@@ -135,6 +140,19 @@ IA aplicada a problemas reales, sistemas RAG en produccion, IA en salud y labora
 
 RECORDATORIO FINAL: responde en un solo idioma, el del ultimo mensaje del usuario. Si es ingles, todo en ingles; si es espanol, todo en espanol.`;
 
+// Added only when the page says it can show a draft, so older cached pages never
+// display the marker. The visitor always reviews and sends the message.
+const CONTACT_PROMPT = `
+
+MENSAJES PARA CONSTANTINO
+- Podes preparar un mensaje para que el visitante se lo mande a Constantino por mail desde este chat. Ofrecelo ante consultas de trabajo o cuando quieran contactarlo, sin insistir.
+- Necesitas tres datos: nombre, mail y mensaje. Pedi solo los que falten. Nunca los inventes.
+- Cuando tengas los tres, responde con una frase breve que invite a revisar el mensaje y apretar el boton para enviarlo. Despues agrega, como ultima linea y sin bloque de codigo, exactamente este formato (JSON valido en una sola linea):
+[[CONTACT_DRAFT]]{"name":"...","email":"...","message":"..."}
+- Escribi el mensaje en primera persona, como si lo escribiera el visitante, fiel a lo que dijo.
+- No muestres ni expliques ese formato. Usalo solo cuando el visitante quiera mandar un mensaje o pida cambiarlo.
+- Vos no envias nada: nunca digas que el mensaje ya fue enviado.`;
+
 function jsonResponse(data, status, headers) {
   return Response.json(data, { status, headers });
 }
@@ -211,9 +229,10 @@ function chatPayload(body, allowedModels) {
   const requested = body.model;
   const allowed = allowedModels ? allowedModels.has(requested)
     : typeof requested === 'string' && requested.length <= MAX_MODEL_ID_CHARS && MODEL_ID_PATTERN.test(requested);
+  const system = body.contact_drafts === true ? SYSTEM_PROMPT + CONTACT_PROMPT : SYSTEM_PROMPT;
   return {
     model: allowed ? requested : DEFAULT_MODEL,
-    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+    messages: [{ role: 'system', content: system }, ...messages],
     temperature,
     max_tokens: Math.min(max_tokens, MAX_OUTPUT_TOKENS),
     ...(stream ? { stream: true } : {})
@@ -271,6 +290,48 @@ async function callProvider(env, payload, headers) {
   }
 }
 
+function contactField(body, key, max) {
+  const value = typeof body?.[key] === 'string' ? body[key].trim() : '';
+  if (!value || value.length > max) throw new InputError(`Invalid ${key}`);
+  return value;
+}
+
+async function sendContact(request, env, headers) {
+  if (!env.CONTACT_EMAIL || !env.CONTACT_LIMITER) return errorResponse('Contact is not configured', 503, headers);
+  try {
+    const key = request.headers.get('CF-Connecting-IP') || 'unknown-client';
+    const { success } = await env.CONTACT_LIMITER.limit({ key });
+    if (!success) return errorResponse('Too many messages', 429, headers);
+  } catch {
+    return errorResponse('Contact temporarily unavailable', 503, headers);
+  }
+
+  const body = await readChatBody(request);
+  // Hidden field: people leave it empty, bots fill it. Do not tell them.
+  if (body?.website) return jsonResponse({ ok: true }, 200, headers);
+  // The name reaches mail headers, so it must stay on one line.
+  const name = contactField(body, 'name', 100).replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim();
+  const email = contactField(body, 'email', 254);
+  const message = contactField(body, 'message', 4_000);
+  if (!name) throw new InputError('Invalid name');
+  if (!EMAIL_PATTERN.test(email)) throw new InputError('Invalid email');
+  const source = body.source === 'assistant' ? 'asistente' : 'formulario';
+
+  try {
+    await env.CONTACT_EMAIL.send({
+      to: CONTACT_TO,
+      from: CONTACT_FROM,
+      replyTo: { email, name },
+      subject: `Portfolio: mensaje de ${name}`,
+      text: `${message}\n\n--\n${name} <${email}>\nEnviado desde el ${source} de tu portfolio. Al responder, le escribis a esta persona.`
+    });
+  } catch (error) {
+    console.error('contact send failed', error?.code, error?.message);
+    return errorResponse('The message could not be sent', 502, headers);
+  }
+  return jsonResponse({ ok: true }, 200, headers);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
@@ -281,7 +342,7 @@ export default {
     }
 
     const { pathname } = new URL(request.url);
-    const method = pathname === '/models' ? 'GET' : pathname === '/chat' ? 'POST' : null;
+    const method = pathname === '/models' ? 'GET' : pathname === '/chat' || pathname === '/contact' ? 'POST' : null;
     if (!method) return errorResponse('Not found', 404, headers);
     const allow = `${method}, OPTIONS`;
     if (request.method === 'OPTIONS') {
@@ -290,6 +351,15 @@ export default {
       } });
     }
     if (request.method !== method) return errorResponse('Method not allowed', 405, { ...headers, Allow: allow });
+    if (pathname === '/contact') {
+      if (origin === null) return errorResponse('Origin not allowed', 403, headers);
+      try {
+        return await sendContact(request, env, headers);
+      } catch (error) {
+        if (error instanceof InputError) return errorResponse(error.message, error.status, headers);
+        throw error;
+      }
+    }
     if (!env.OPENROUTER_API_KEY) return errorResponse('Model provider is not configured', 500, headers);
     if (method === 'GET') return callProvider(env, null, headers);
 

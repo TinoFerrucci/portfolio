@@ -423,6 +423,14 @@ const I18N = {
         'ct.label': 'contact', 'ct.title': "Get in touch",
         'ct.desc': "I am open to international roles in Generative AI engineering, LLM systems architecture, and AI backend engineering: full-time or contract, remote, hybrid or on-site, and open to relocation.",
         'ct.email': 'Email me',
+        'cf.title': 'Send me a message', 'cf.draftTitle': 'Review your message',
+        'cf.name': 'Your name', 'cf.email': 'Your email', 'cf.message': 'Message',
+        'cf.send': 'Send message', 'cf.sending': 'Sending…',
+        'cf.sent': 'Message sent. I will reply by email.',
+        'cf.limit': 'Too many messages in a row. Wait a minute and try again.',
+        'cf.invalid': 'Check your name, email and message.',
+        'cf.err': 'The message could not be sent. Try again, or write to constantinoferrucci@gmail.com.',
+        'cf.draftReady': 'Your message is ready. Review it and press the button to send it.',
         'ft.made': 'Built by', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Skip to content', 'a11y.nav': 'Main navigation',
         'a11y.theme': 'Toggle theme', 'a11y.menu': 'Open menu', 'a11y.menuClose': 'Close menu',
@@ -836,6 +844,14 @@ const I18N = {
         'ct.label': 'contacto', 'ct.title': "Contacto",
         'ct.desc': "Me interesan las oportunidades internacionales en IA generativa, arquitectura de sistemas con modelos de lenguaje e ingeniería de backend: en relación de dependencia o por contrato, en modalidad remota, híbrida o presencial, y con disposición a mudarme.",
         'ct.email': 'Escribime',
+        'cf.title': 'Mandame un mensaje', 'cf.draftTitle': 'Revisá tu mensaje',
+        'cf.name': 'Tu nombre', 'cf.email': 'Tu mail', 'cf.message': 'Mensaje',
+        'cf.send': 'Enviar mensaje', 'cf.sending': 'Enviando…',
+        'cf.sent': 'Mensaje enviado. Te respondo por mail.',
+        'cf.limit': 'Demasiados mensajes seguidos. Esperá un minuto y probá de nuevo.',
+        'cf.invalid': 'Revisá el nombre, el mail y el mensaje.',
+        'cf.err': 'No se pudo enviar el mensaje. Probá de nuevo o escribime a constantinoferrucci@gmail.com.',
+        'cf.draftReady': 'Tu mensaje está listo. Revisalo y apretá el botón para enviarlo.',
         'ft.made': 'Hecho por', 'ft.loc': 'Montevideo, Uruguay',
         'a11y.skip': 'Saltar al contenido', 'a11y.nav': 'Navegación principal',
         'a11y.theme': 'Cambiar tema', 'a11y.menu': 'Abrir menú', 'a11y.menuClose': 'Cerrar menú',
@@ -1447,6 +1463,91 @@ const selectedModelEl = document.getElementById('selectedModel');
 const jumpLatestBtn = document.getElementById('jumpLatestBtn');
 const chatLiveStatusEl = document.getElementById('chatLiveStatus');
 
+// ==================== CONTACT MESSAGES ====================
+// One form, two places: the Contact section, and a prefilled copy inside the
+// chat when the assistant drafts a message. Only the visitor can send either.
+const CONTACT_MARKER = '[[CONTACT_DRAFT]]';
+const contactFormEl = document.getElementById('contactForm');
+
+function bindContactForm(form, source) {
+    const button = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('.contact-status');
+    const report = (key, failed) => {
+        status.textContent = t(key);
+        status.classList.toggle('err', failed);
+    };
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        button.disabled = true;
+        report('cf.sending', false);
+        let sent = false;
+        try {
+            const response = await fetch(`${WORKER_URL}/contact`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), source }),
+                signal: AbortSignal.timeout(20_000)
+            });
+            sent = response.ok;
+            if (sent) report('cf.sent', false);
+            else report(response.status === 429 ? 'cf.limit' : response.status === 400 ? 'cf.invalid' : 'cf.err', true);
+        } catch {
+            report('cf.err', true);
+        }
+        if (sent && source === 'assistant') {
+            form.querySelectorAll('input, textarea').forEach(field => { field.readOnly = true; });
+            return;
+        }
+        if (sent) form.reset();
+        button.disabled = false;
+    });
+    form.hidden = false;
+}
+
+// Text the visitor may see: everything before the marker. While streaming, also
+// hold back a tail that could still turn into the marker.
+function visibleChatText(text, streaming = false) {
+    const at = text.indexOf(CONTACT_MARKER);
+    if (at !== -1) return text.slice(0, at);
+    if (streaming) {
+        for (let n = Math.min(CONTACT_MARKER.length - 1, text.length); n > 0; n--) {
+            if (text.endsWith(CONTACT_MARKER.slice(0, n))) return text.slice(0, -n);
+        }
+    }
+    return text;
+}
+
+function parseContactDraft(text) {
+    const at = text.indexOf(CONTACT_MARKER);
+    if (at === -1) return null;
+    const json = text.slice(at + CONTACT_MARKER.length);
+    try {
+        const draft = JSON.parse(json.slice(json.indexOf('{'), json.lastIndexOf('}') + 1));
+        return ['name', 'email', 'message'].every(key => typeof draft?.[key] === 'string') ? draft : null;
+    } catch {
+        return null;
+    }
+}
+
+function appendContactDraft(msgEl, draft) {
+    const form = contactFormEl.cloneNode(true);
+    form.removeAttribute('id');
+    form.querySelector('.contact-trap').remove();
+    form.reset();
+    form.querySelector('.contact-form-title').textContent = t('cf.draftTitle');
+    form.querySelector('button[type="submit"]').disabled = false;
+    const status = form.querySelector('.contact-status');
+    status.textContent = '';
+    status.classList.remove('err');
+    for (const key of ['name', 'email', 'message']) form.elements[key].value = draft[key];
+    bindContactForm(form, 'assistant');
+    msgEl.querySelector('.msg-body').appendChild(form);
+    maybeScrollToLatest(false);
+}
+
+bindContactForm(contactFormEl, 'form');
+
 function greetingHTML() {
     return `
         <div class="message assistant">
@@ -1872,7 +1973,7 @@ async function sendMessage() {
         const response = await fetch(`${WORKER_URL}/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true }),
+            body: JSON.stringify({ model: modelId, messages: outboundMessages, temperature: 0.7, stream: true, contact_drafts: true }),
             signal: controller.signal
         });
 
@@ -1951,7 +2052,9 @@ async function sendMessage() {
             }
 
             const reply = data.choices[0].message.content.trim();
-            const msgEl = addMessage('assistant', reply || t('chat.empty'));
+            const draft = parseContactDraft(reply);
+            const msgEl = addMessage('assistant', visibleChatText(reply).trim() || t(draft ? 'cf.draftReady' : 'chat.empty'));
+            if (draft) appendContactDraft(msgEl, draft);
             if (reply) {
                 markTurnComplete(userTurnId);
                 conversationTurns.push({
@@ -2009,6 +2112,7 @@ async function streamReply(response, typing, { myGen, signal, getAbortReason, on
     let queued = false;
     let rafId = null;
     let pending = '';
+    let shownLength = 0;
     let streamError = null;
     let invalidPayload = false;
     let idleTimer = null;
@@ -2096,6 +2200,11 @@ async function streamReply(response, typing, { myGen, signal, getAbortReason, on
         const delta = deltaObj.content;
         if (!delta) return;
 
+        text += delta;
+        const fresh = visibleChatText(text, true).slice(shownLength);
+        if (!fresh) return;
+        shownLength += fresh.length;
+
         // Swap the thinking dots for a real bubble on the first token.
         if (!liveBody) {
             typing.remove();
@@ -2105,8 +2214,7 @@ async function streamReply(response, typing, { myGen, signal, getAbortReason, on
             textNode = liveBody.appendChild(document.createTextNode(''));
             maybeScrollToLatest(false);
         }
-        text += delta;
-        pending += delta;
+        pending += fresh;
         paint();
     });
 
@@ -2146,7 +2254,8 @@ async function streamReply(response, typing, { myGen, signal, getAbortReason, on
     }
 
     const summary = parser.finish();
-    const trimmedText = text.trim();
+    const draft = parseContactDraft(text);
+    const trimmedText = visibleChatText(text).trim() || (draft ? t('cf.draftReady') : '');
     const abortReason = getAbortReason();
 
     if (!streamError && summary.completed && !abortReason) {
@@ -2158,9 +2267,11 @@ async function streamReply(response, typing, { myGen, signal, getAbortReason, on
             liveBody = null;
             maybeScrollToLatest(false);
         } else {
-            msgEl = addMessage('assistant', t('chat.empty'));
+            msgEl = addMessage('assistant', trimmedText || t('chat.empty'));
         }
-        return { status: 'complete', text: trimmedText, msgEl };
+        if (draft) appendContactDraft(msgEl, draft);
+        // Keep the draft in the history so the visitor can ask to change it.
+        return { status: 'complete', text: draft ? text.trim() : trimmedText, msgEl };
     }
 
     let reason;
