@@ -1030,6 +1030,20 @@
             </a>
             </div>
         </div>
+        <form class="contact-form" id="contactForm" hidden>
+            <p class="contact-form-title" data-i18n="cf.title">Send me a message</p>
+            <label class="contact-field"><span data-i18n="cf.name">Your name</span>
+                <input class="chat-input" type="text" name="name" autocomplete="name" maxlength="100" required></label>
+            <label class="contact-field"><span data-i18n="cf.email">Your email</span>
+                <input class="chat-input" type="email" name="email" autocomplete="email" maxlength="254" required></label>
+            <label class="contact-field contact-field-wide"><span data-i18n="cf.message">Message</span>
+                <textarea class="chat-input" name="message" rows="5" maxlength="4000" required></textarea></label>
+            <label class="contact-trap" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            <div class="contact-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="cf.send">Send message</button>
+                <p class="contact-status" role="status"></p>
+            </div>
+        </form>
     </section>
 
 </main>
